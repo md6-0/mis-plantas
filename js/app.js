@@ -26,8 +26,8 @@ function pintar() {
   $("#titulo").textContent = !S.length ? "Aún no hay plantas" : T.length ? (T.length === 1 ? "Hoy toca regar una" : `Hoy toca regar ${T.length}`) : "Hoy no toca regar";
   $("#que").textContent = T.length ? `${agua(T.reduce((a, s) => a + s.ml, 0))} de agua en total` : S.some(s => s.espera) ? `${lista(S.filter(s => s.espera).map(s => s.p.nombre))}, a la espera de la lluvia de hoy` : sig ? `La siguiente es ${sig.p.nombre}, ${diasEntre(h, sig.d) === 1 ? "mañana" : "el " + fecha(sig.d, { weekday: "long", day: "numeric", month: "long" })}` : "";
   $("#regar").hidden = !T.length; $("#regar").textContent = T.length === 1 ? `Regar ${T[0].p.nombre}` : `Regar las ${T.length}`;
-  $("#ejemplo").hidden = !ejemplo; $("#nueva").hidden = !!S.length; $("#ciudad").setAttribute("aria-label", `${aireFuera(w)} en ${TIEMPO.lugar.nombre}. Cambiar de ciudad`); if (enMes()) pintarMes();
-  for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, grados(w.casa)]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = !l.length; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join("") + `<button class="hueco" data-sitio="${f ? "f" : "d"}" aria-label="Añadir planta ${f ? "fuera" : "dentro"}">${svgHueco()}<b>Añadir</b></button>`; }
+  $("#ejemplo").hidden = !ejemplo; $("#ciudad").setAttribute("aria-label", `${aireFuera(w)} en ${TIEMPO.lugar.nombre}. Cambiar de ciudad`); if (enMes()) pintarMes();
+  for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, grados(w.casa)]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = false; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join("") + `<button class="hueco" data-sitio="${f ? "f" : "d"}" aria-label="Añadir planta ${f ? "fuera" : "dentro"}">${svgHueco()}<b>Añadir</b></button>`; }
   $("#dias").hidden = !S.length;
   $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
@@ -60,18 +60,18 @@ function ficha(pid) {
 /* Alta y edición */
 function editar(p, sitio) {
   const nueva = !p, d = $("#v"); p = p ? { ...p } : { id: id(), nombre: "", especie: "poto", dias: ESPECIES.poto.dias, maceta: 17, regada: hoy(), nivel: 1, lluvia: true, fuera: sitio === "f" }; let foto = p.foto, propio = !nueva && p.nombre !== ESPECIES[p.especie].n;
-  d.innerHTML = `<form id="e"><div class="cuerpo"><h2>${nueva ? "Nueva planta" : esc(p.nombre)}</h2>
+  d.innerHTML = `<form id="e"><div class="cuerpo"><h2>${nueva ? `Nueva planta ${p.fuera ? "fuera" : "dentro"}` : esc(p.nombre)}</h2>
     <fieldset><legend>Qué planta es</legend><div class="elige">${Object.entries(ESPECIES).map(([k, e]) => `<label class="op"><input type="radio" name="especie" value="${k}"${k === p.especie ? " checked" : ""}>${svgPlanta({ id: "m" + k, especie: k, maceta: 17 }, .8)}${e.n}</label>`).join("")}</div></fieldset>
     <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${ESPECIES[p.especie].n}" autocomplete="off"></label>
-    <fieldset><legend>Dónde está</legend><div class="sitios"><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
+    <fieldset id="e-w"><legend${nueva ? " hidden" : ""}>Dónde está</legend><div class="sitios"${nueva ? " hidden" : ""}><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
     <fieldset><legend>Luz</legend><label class="marca"><input type="checkbox" id="e-i"${p.luz !== false ? " checked" : ""}>Con luz, pero sin sol directo</label><label id="e-sl"><span>Sol directo, <output id="e-so"></output></span><input type="range" id="e-s" min="0" max="12" value="${p.sol || 0}"></label></fieldset>
     <label><span>Diámetro de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
     <label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label>
     <div class="botones" style="padding:0"><label class="bot foto">${foto ? "Cambiar foto" : "Añadir foto"}<input type="file" id="e-f" accept="image/*"></label>${foto ? '<button type="button" class="bot" id="e-sf">Quitar foto</button>' : ""}</div><p class="mal" id="e-x" hidden></p></div>
     <div class="botones"><button class="bot regar">${nueva ? "Añadir" : "Guardar cambios"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar planta</button>'}</div></form>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = f.querySelector('[name=especie]:checked').parentElement; el.scrollLeft = m.offsetLeft - el.clientWidth / 2 + 42;
-  const ll = () => { $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
-  f.oninput = e => { if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; if (nueva && !sitio) f.sitio.value = s.fuera ? "f" : "d"; } if (e.target.id === "e-n") propio = !!e.target.value; $("#e-mo").value = $("#e-m").value; ll(); };
+  const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
+  f.oninput = e => { if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; } if (e.target.id === "e-n") propio = !!e.target.value; $("#e-mo").value = $("#e-m").value; ll(); };
   const mal = t => { $("#e-x").hidden = false; $("#e-x").textContent = t; };
   $("#e-f").onchange = async e => { try { if (e.target.files[0]) { foto = await guardarFoto(e.target.files[0]); e.target.parentElement.firstChild.data = "Foto añadida"; } } catch { mal("No se ha podido leer la foto. Prueba con un JPG o un PNG."); } };
   if ($("#e-sf")) $("#e-sf").onclick = e => { foto = null; e.target.remove(); };
@@ -104,14 +104,14 @@ function ciudad() {
 }
 
 document.addEventListener("click", e => { const b = e.target.closest(".planta"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); });
-$("#nueva").onclick = () => editar(); $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
+$("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
 $("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
-$("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); editar(); };
+$("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); };
 const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (ahora !== marca()) { ahora = marca(); pintar(); } if (Date.now() - (TIEMPO.hora || 0) > 36e5 && await actualizarTiempo()) pintar(); });
 
 (async () => {
   iniciarMes(); cargarTiempo(); await abrirAlmacen();
-  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; $("#nueva").hidden = true; return; }
+  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
   if (await actualizarTiempo()) { if (ejemplo) PLANTAS = ejemplos(); pintar(); }
   if ("serviceWorker" in navigator && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
