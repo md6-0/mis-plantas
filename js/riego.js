@@ -11,6 +11,8 @@ const diasEntre = (a, b) => Math.round((Date.parse(b + "T12:00Z") - Date.parse(a
 const sedAire = (t, h) => 0.6108 * Math.exp(17.27 * t / (t + 237.3)) * (1 - Math.min(h, 99) / 100);
 /** Gasto respecto a un día de 20 °C y 50 % de humedad, que vale 1. */
 const factorAire = (t, h) => Math.max(0.2, Math.min(3.5, sedAire(t, h) / sedAire(20, 50)));
+/** Luz: con claridad pero sin sol directo vale 1; cada hora de sol directo suma un 8 %; a la sombra gasta un 20 % menos. */
+const factorLuz = p => p.luz !== false ? 1 : p.sol > 0 ? 1 + 0.08 * p.sol : 0.8;
 /** Una maceta grande guarda más agua y tarda más en secarse. */
 const factorMaceta = cm => Math.pow(17 / cm, 0.7);
 /** Agua que admite la maceta: la quinta parte de su volumen aproximado, en ml. */
@@ -19,7 +21,7 @@ const capacidad = cm => Math.round(Math.pow(cm, 3) * 0.13 / 10) * 10;
 /** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda». */
 function gasto(p, w) {
   const aire = p.fuera ? factorAire(w.t, w.h) : factorAire(w.casa, 50);
-  return aire * factorMaceta(p.maceta) * (p.ajuste || 1) / p.dias;
+  return aire * factorLuz(p) * factorMaceta(p.maceta) * (p.ajuste || 1) / p.dias;
 }
 /** Parte de la maceta que llena la lluvia de un día (mm = litros por m²). Con menos de 2 mm apenas cala. */
 function lluvia(p, mm) {
@@ -41,4 +43,4 @@ function proximoRiego(p, hoy, tiempo) {
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p.maceta) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorMaceta, capacidad, gasto, lluvia, nivelEn, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, proximoRiego, falta, masDias, diasEntre };
