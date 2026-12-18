@@ -14,8 +14,8 @@ async function actualizarTiempo(lugar = TIEMPO.lugar) {
   try {
     const d = (await pedir(`https://api.open-meteo.com/v1/forecast?latitude=${lugar.lat}&longitude=${lugar.lon}&hourly=temperature_2m,relative_humidity_2m,precipitation&past_days=60&forecast_days=16&timezone=auto`)).hourly, suma = {};
     const dias = lugar.nombre === TIEMPO.lugar.nombre ? { ...TIEMPO.dias } : {};
-    d.time.forEach((x, i) => { const t = d.temperature_2m[i], h = d.relative_humidity_2m[i]; if (t == null || h == null) return; const s = suma[x.slice(0, 10)] ||= { n: 0, t: 0, h: 0, mm: 0 }; s.n++; s.t += t; s.h += h; s.mm += d.precipitation[i] || 0; });
-    for (const k in suma) { const s = suma[k]; if (s.n >= 12) dias[k] = { t: s.t / s.n, h: s.h / s.n, mm: s.mm }; }
+    d.time.forEach((x, i) => { const t = d.temperature_2m[i], h = d.relative_humidity_2m[i]; if (t == null || h == null) return; const s = suma[x.slice(0, 10)] ||= { n: 0, t: 0, h: 0, mm: 0, min: t, max: t }; s.n++; s.min = Math.min(s.min, t); s.max = Math.max(s.max, t); s.t += t; s.h += h; s.mm += d.precipitation[i] || 0; });
+    for (const k in suma) { const s = suma[k]; if (s.n >= 12) dias[k] = { t: s.t / s.n, h: s.h / s.n, mm: s.mm, min: s.min, max: s.max }; }
     const viejo = masDias(isoDe(new Date()), -150); for (const k in dias) if (k < viejo) delete dias[k];
     TIEMPO = { lugar, dias, fecha: isoDe(new Date()), red: true };
     try { localStorage.setItem("regadera-tiempo", JSON.stringify(TIEMPO)); } catch {}

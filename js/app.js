@@ -7,6 +7,10 @@ const fecha = (iso, o) => new Date(iso + "T12:00").toLocaleDateString("es-ES", o
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 const agua = ml => ml >= 1000 ? (ml / 1000).toFixed(1).replace(".0", "").replace(".", ",") + " l" : ml + " ml";
 const grados = t => Math.round(t) + "°", aireFuera = w => `${grados(w.t)} y ${Math.round(w.h)} % de humedad`;
+const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l.at(-1);
+const litros = mm => (mm < 10 ? Math.round(mm * 10) / 10 : Math.round(mm)).toString().replace(".", ",") + " mm";
+/** Mínima, máxima y lluvia. Un día sin previsión solo tiene la media del mes. */
+const tiempoHTML = w => w.min == null ? `<span class="g">${grados(w.t)} de media</span><span class="mm"></span>` : `<span class="g">${grados(w.min)} a ${grados(w.max)}</span><span class="mm${w.mm >= .05 ? " si" : ""}">${litros(w.mm)}</span>`;
 /** "Hoy", "Mañana", "Mar 22" o "14 ene" */
 function cuando(iso) { const n = diasEntre(hoy(), iso); return n <= 0 ? "Hoy" : n === 1 ? "Mañana" : n < 7 ? mayus(fecha(iso, { weekday: "short" })) + " " + Number(iso.slice(8)) : fecha(iso, { day: "numeric", month: "short" }); }
 const estado = p => { const n = nivelEn(p, hoy(), tiempoDe), d = proximoRiego(p, hoy(), tiempoDe); return { p, n, d, toca: d === hoy(), ml: falta(p, n) }; };
@@ -25,7 +29,7 @@ function pintar() {
   $("#ciudad").textContent = TIEMPO.lugar.nombre; $("#ejemplo").hidden = !ejemplo;
   for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, grados(w.casa)]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = !l.length; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join(""); }
   $("#dias").hidden = !S.length;
-  $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b><span class="g">${grados(tiempoDe(d).t)}</span><span${l.length ? "" : ' class="nada"'}>${l.length ? l.map(s => esc(s.p.nombre)).join(", ") : "Ninguna"}</span></li>`; }).join("");
+  $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
 function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - 75 * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
@@ -61,7 +65,7 @@ function editar(p) {
     <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${ESPECIES[p.especie].n}" autocomplete="off"></label>
     <fieldset><legend>Dónde está</legend><div class="sitios"><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
     <fieldset><legend>Luz</legend><label class="marca"><input type="checkbox" id="e-i"${p.luz !== false ? " checked" : ""}>Con luz, pero sin sol directo</label><label id="e-sl"><span>Sol directo, <output id="e-so"></output></span><input type="range" id="e-s" min="0" max="12" value="${p.sol || 0}"></label></fieldset>
-    <label><span>Maceta de <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
+    <label><span>Diámetro de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
     <label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label>
     <div class="botones" style="padding:0"><label class="bot foto">${foto ? "Cambiar foto" : "Añadir foto"}<input type="file" id="e-f" accept="image/*"></label>${foto ? '<button type="button" class="bot" id="e-sf">Quitar foto</button>' : ""}</div><p class="mal" id="e-x" hidden></p></div>
     <div class="botones"><button class="bot regar">${nueva ? "Añadir" : "Guardar cambios"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar planta</button>'}</div></form>`;
