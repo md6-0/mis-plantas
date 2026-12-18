@@ -12,6 +12,7 @@ const ESPECIES = {
   sansevieria: { n: "Sansevieria", dias: 21, forma: "espada", hoja: "#2e7d55" },
   cactus: { n: "Cactus", dias: 28, forma: "cactus", hoja: "#3d8f5f" },
   aloe: { n: "Aloe vera", dias: 18, forma: "aloe", hoja: "#4d9c74" },
+  haworthia: { n: "Haworthia", dias: 18, forma: "cebra", hoja: "#2f7350" },
   albahaca: { n: "Albahaca", dias: 2, forma: "mata", hoja: "#4cae3f", fuera: true },
   geranio: { n: "Geranio", dias: 5, forma: "flores", hoja: "#4a9a45", flor: "#e5343d", fuera: true },
   lavanda: { n: "Lavanda", dias: 9, forma: "espigas", hoja: "#6f9c7a", flor: "#7b4fc4", fuera: true },

@@ -20,6 +20,9 @@ function dibujoPlanta(e, id, nivel) {
   const F = {
     espada: () => abanico(8, 25, a => hoja(X + a * .9, Y + 4, a * (1 + v * .7), 88 + r() * 48, 9)),
     aloe: () => abanico(10, 78, a => hoja(X + a * .25, Y + 2, a * (1 + v * .25), 48 + (80 - Math.abs(a)) * .45 + r() * 10, 10)),
+    cebra: () => [[-33, .6, 7], [34, .64, 7], [0, 1, 9]].map(([dx, g, k]) => abanico(k, 80, (a, i) => { const z = Math.abs(a), l = (46 + (84 - z) * .34 + (i % 2) * 9 + r() * 6) * g, w = (11.5 - 3.5 * v) * g, c = [c1, c2, mezcla(c1, "#ffffff", .1)][i % 3]; let h = hoja(0, 0, 0, l, w, c);
+      for (let t = .14 + (i * .37 % 1) * .11; t < .84; t += .115 / g) { const q = w * .62 * Math.sqrt(1 - t); h += `<path d="M${n(-q * .72)} ${n(-l * t)}H${n(q * .72)}" stroke="${mezcla("#f4f7ea", c, v * .45)}" stroke-width="${n(1.9 * g)}" stroke-dasharray="${n(1.6 * g)} ${n(2.4 * g)}" stroke-linecap="round"/>`; }
+      return `<g transform="translate(${n(X + dx + a * .06)} ${Y + 3}) rotate(${n(a * (1 - v * .28))})">${h}</g>`; })).join(""),
     cactus: () => { const w = 40 - 10 * v, b = (x, y, an, al) => `<rect x="${n(x - an / 2)}" y="${n(y - al)}" width="${n(an)}" height="${n(al)}" rx="${n(an / 2)}" fill="${c1}"/><path d="M${n(x)} ${n(y - al + 12)}V${n(y - 6)}M${n(x - an * .25)} ${n(y - al + 16)}V${n(y - 6)}M${n(x + an * .25)} ${n(y - al + 16)}V${n(y - 6)}" stroke="${c3}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`;
       return `<path d="M${X - 12} 112H44V84M${X + 12} 98H118V66" fill="none" stroke="${c2}" stroke-width="${n(20 - 5 * v)}" stroke-linecap="round" stroke-linejoin="round"/>` + b(X, Y + 1, w, 108) + `<circle cx="${X}" cy="44" r="9" fill="#ef5d8f"/>`; },
     colgante: () => abanico(7, 62, a => { const t = rama(a, 46 + r() * 34, 2.5); let h = t.svg; for (let k = 1; k <= 4; k++) { const [x, y] = t.en(k / 4); h += hoja(x, y, t.a + (k % 2 ? 62 : -48) + v * 40, 24, 12); } return h; })
