@@ -56,7 +56,7 @@ h1,h2,p{margin:0}
 .mes-p output{grid-column:1/-1;font-size:16px;font-variant-numeric:tabular-nums}.mes-p output.dia{font-weight:700}
 .mes-p>svg{width:78px;height:122px;display:block;overflow:visible;align-self:end}
 .caja{position:relative;height:122px}.caja>p{position:absolute;left:0;bottom:30px;width:34%;font-size:14px;line-height:1.2}
-.jar{position:absolute;right:0;bottom:0;height:84px;border:2.5px solid var(--borde);border-top:8px solid #4a3526;border-radius:0 0 6px 6px;background:var(--cristal)}.jar.barro{border-color:var(--barro);border-width:8px 3.5px 3.5px}
+.jar{position:absolute;right:0;bottom:0;height:84px;border:2.5px solid var(--borde);border-radius:0 0 6px 6px;background:linear-gradient(#4a3526 8px,var(--cristal) 0)}.jar.barro{border-color:var(--barro);border-width:6px 3.5px 3.5px}
 .curva{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jar .riego,.jar .lluvia{position:absolute;bottom:calc(100% + 11px);width:18px;height:18px;margin-left:-9px;fill:none;stroke:var(--tinta);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.jar .lluvia{stroke:var(--agua);stroke-width:2.4}
 .jar i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--tinta);pointer-events:none}

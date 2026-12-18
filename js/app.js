@@ -32,7 +32,7 @@ function pintar() {
   $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
-function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - 75 * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
+function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - r.dataset.tope * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
 function aviso(txt, deshacer) { clearTimeout(reloj); const a = $("#aviso"); a.hidden = false; a.firstElementChild.textContent = txt; const b = $("#deshacer"); b.hidden = !deshacer; b.onclick = () => { a.hidden = true; deshacer(); }; reloj = setTimeout(() => a.hidden = true, 8000); }
 async function guardar(p) { const i = PLANTAS.findIndex(x => x.id === p.id); i < 0 ? PLANTAS.push(p) : PLANTAS[i] = p; pintar(); if (!ejemplo) try { await almacen.poner(p); } catch { aviso("No se ha podido guardar"); } }
 async function regar(l) {
