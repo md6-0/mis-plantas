@@ -12,13 +12,13 @@
 <body>
 <main id="inicio">
   <div class="ejemplo" id="ejemplo" hidden><span>Plantas de ejemplo</span><button class="enlace" id="limpiar">Empezar con las mías</button></div>
-  <header class="cab"><h1 id="titulo">Regadera</h1><button class="enlace" id="ciudad" aria-label="Cambiar de ciudad"></button><p class="que" id="que"></p>
-    <div class="acc"><button class="bot regar" id="regar" hidden></button><button class="bot" id="nueva">Añadir planta</button><button class="bot" id="ver-mes" hidden>Último mes</button></div></header>
+  <header class="cab"><h1 id="titulo">Regadera</h1><p class="que" id="que"></p>
+    <div class="acc"><button class="bot regar" id="regar" hidden></button><button class="bot regar" id="nueva" hidden>Añadir planta</button></div></header>
   <div class="sitios-casa">
-    <section class="sitio f" id="fuera" hidden><header><h2 style="font-size:inherit">Fuera</h2><span class="temp"></span></header><div class="balda"></div></section>
+    <section class="sitio f" id="fuera" hidden><header><h2 style="font-size:inherit">Fuera</h2><button class="enlace temp" id="ciudad"></button></header><div class="balda"></div></section>
     <section class="sitio d" id="dentro" hidden><header><h2 style="font-size:inherit">Dentro</h2><button class="enlace temp" id="casa" aria-label="Cambiar la temperatura de casa"></button></header><div class="balda"></div></section>
   </div>
-  <section class="dias" id="dias" hidden><h2>Próximos 7 días</h2><ol></ol></section>
+  <section class="dias" id="dias" hidden><header><h2>Próximos 7 días</h2><button class="enlace" id="ver-mes">Último mes</button></header><ol></ol></section>
 </main>
 <main id="mes" hidden>
   <header class="cab"><h1>Último mes</h1><button class="enlace" id="volver">Volver</button></header>

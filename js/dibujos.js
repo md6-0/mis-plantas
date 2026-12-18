@@ -43,6 +43,8 @@ function dibujoPlanta(e, id, nivel) {
 
 const MACETA = "M36 152H124L114 221Q113 227 107 227H53Q47 227 46 221Z";
 /** SVG completo: foto o dibujo, y la maceta con el agua que queda. */
+/** Hueco en la balda: una maceta vacía para añadir otra planta. */
+const svgHueco = () => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="vacia" d="${MACETA}"/><path class="mas" d="M80 174V206M64 190H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
 function gotas(mm) {
   const c = mm < 2 ? 9 : mm < 10 ? 16 : 26;
