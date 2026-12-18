@@ -46,10 +46,12 @@ function tendencia(p, hoy, tiempo) {
   const d = desde(p) === hoy ? entra(p, hoy, tiempo(hoy).cae || 0) - gasto(p, tiempo(ayer)) : nivelHoy(p, hoy, tiempo) - nivelEn(p, ayer, tiempo);
   return Math.abs(d) < 1e-4 ? 0 : Math.sign(d);
 }
+/** ¿Compensa esperar? Sí, si la lluvia que falta por caer ese día llena al menos la quinta parte de la maceta. */
+const esperaLluvia = (p, d, w, hoy) => entra(p, d, w.mm) - (d === hoy ? entra(p, d, w.cae || 0) : 0) >= 0.2;
 /** Primer día, desde hoy, en que le toca agua (como mucho, a 120 días). */
 function proximoRiego(p, hoy, tiempo) {
   let n = nivelEn(p, hoy, tiempo), d = hoy;
-  for (let i = 0; i < 120; i++) { if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02) return d; const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
+  for (let i = 0; i < 120; i++) { const w = tiempo(d); if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02 && !esperaLluvia(p, d, w, hoy)) return d; n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
   return d;
 }
 /** Agua para volver a llenarla, en ml. */

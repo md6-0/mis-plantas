@@ -48,9 +48,9 @@ function gotas(mm) {
   const c = mm < 2 ? 9 : mm < 10 ? 16 : 26;
   return `<g class="gotas">${Array.from({ length: c }, (_, i) => { const x = 4 + (i * 61.8 + 23) % 152, fin = x > 36 && x < 124 ? 146 : 216, y = (i * 97 + 31) % fin; return `<path d="M${x.toFixed(1)} ${y}v${mm < 2 ? 8 : 13}" style="--a:${-y - 20}px;--b:${fin - y - 8}px;animation-duration:${fin === 146 ? .8 : 1.15}s;animation-delay:-${(i * .37 % 1.15).toFixed(2)}s"/>`; }).join("")}</g>`;
 }
-/** Al lado de la maceta: sube en verde si ha ganado agua desde ayer y baja en rojo si la ha perdido. */
-const flecha = (t, g) => t ? `<path class="${t > 0 ? "gana" : "pierde"}" transform="translate(${80 + 46 * g + 13} 188) scale(1 ${t > 0 ? 1 : -1})" d="M0-14L10 0H4V14H-4V0H-10Z"/>` : "";
-function svgPlanta(p, nivel, foto, { mm = 0, va = 0 } = {}) {
+/** Al lado de la maceta: sube en verde si ha ganado agua desde ayer y baja en rojo si la ha perdido; un igual, si no ha cambiado. */
+const flecha = (t, g) => t == null ? "" : `<path class="${t > 0 ? "gana" : t < 0 ? "pierde" : "igual"}" transform="translate(${80 + 46 * g + 13} 188) scale(1 ${t < 0 ? -1 : 1})" d="${t ? "M0-14L10 0H4V14H-4V0H-10Z" : "M-9-8H9V-2H-9ZM-9 3H9V9H-9Z"}"/>`;
+function svgPlanta(p, nivel, foto, { mm = 0, va = null } = {}) {
   const e = ESPECIES[p.especie] || ESPECIES.otra, id = "c" + p.id, g = Math.max(0.82, Math.min(1.16, Math.pow(p.maceta / 17, 0.35))), alto = 75 * Math.max(nivel, 0);
   return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${MACETA}"/></clipPath>${foto ? `<clipPath id="f${p.id}"><path d="M22 152V74A58 58 0 0 1 138 74V152Z"/></clipPath>` : ""}</defs>
     <g transform="translate(${80 * (1 - g)} ${228 * (1 - g)}) scale(${g})">

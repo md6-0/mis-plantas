@@ -33,7 +33,7 @@ h1,h2,p{margin:0}
 .planta.hoy span{font-weight:800}
 .planta:hover b{text-decoration:underline;text-underline-offset:3px}
 .cristal{fill:var(--cristal)}.agua{fill:var(--agua)}.tierra{fill:#4a3526}.borde{fill:none;stroke:var(--borde);stroke-width:3;stroke-linejoin:round}
-.gana,.pierde{stroke:var(--fondo);stroke-width:5;stroke-linejoin:round;paint-order:stroke}.gana{fill:var(--verde)}.pierde{fill:var(--rojo)}
+.gana,.pierde,.igual{stroke:var(--fondo);stroke-width:5;stroke-linejoin:round;paint-order:stroke}.gana{fill:var(--verde)}.pierde{fill:var(--rojo)}.igual{fill:var(--tinta)}
 .gotas path{fill:none;stroke:var(--agua);stroke-width:3;stroke-linecap:round;animation:cae 1s linear infinite}
 @keyframes cae{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
