@@ -1,5 +1,5 @@
 "use strict";
-/* Especies: días entre riegos a 20 °C con una maceta de 17 cm (estimación de partida, editable en cada planta),
+/* Especies: días entre riegos a 20 °C con una maceta de 17 cm (estimación de partida, que se corrige con «Sigue húmeda» y «Está seca»),
    forma del dibujo (dibujos.js) y sitio habitual. */
 const ESPECIES = {
   poto: { n: "Poto", dias: 8, forma: "colgante", hoja: "#3f9b52" },

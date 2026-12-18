@@ -1,6 +1,6 @@
 "use strict";
 /* Cuánta agua le queda a cada planta. Sin pantalla ni red, para poder probarlo (tests/riego.test.js).
-   nivel: 1 = recién regada, 0 = toca regar. Cada día gasta 1/días, corregido por el aire y la maceta. */
+   nivel: 1 = recién regada, 0 = toca regar. Se cuenta desde p.medida (el día en que se miró la tierra) o, si no hay, desde p.regada. Cada día gasta 1/días, corregido por el aire y la maceta. */
 
 const DIA = 864e5;
 const isoDe = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -18,7 +18,7 @@ const factorMaceta = cm => Math.pow(17 / cm, 0.7);
 /** Agua que admite la maceta: la quinta parte de su volumen aproximado, en ml. */
 const capacidad = cm => Math.round(Math.pow(cm, 3) * 0.13 / 10) * 10;
 
-/** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda». */
+/** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda» y «Está seca». */
 function gasto(p, w) {
   const aire = p.fuera ? factorAire(w.t, w.h) : factorAire(w.casa, 50);
   return aire * factorLuz(p) * factorMaceta(p.maceta) * (p.ajuste || 1) / p.dias;
@@ -31,7 +31,7 @@ function lluvia(p, mm) {
 /** Nivel de agua al llegar a un día. tiempo(iso) → { t y h: temperatura y humedad medias de fuera, mm: lluvia, casa: temperatura de dentro }. */
 function nivelEn(p, iso, tiempo) {
   let n = p.nivel == null ? 1 : p.nivel;
-  for (let d = p.regada; d < iso; d = masDias(d, 1)) { const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + lluvia(p, w.mm)); }
+  for (let d = p.medida || p.regada; d < iso; d = masDias(d, 1)) { const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + lluvia(p, w.mm)); }
   return n;
 }
 /** Primer día, desde hoy, en que le toca agua (como mucho, a 120 días). */
