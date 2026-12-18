@@ -46,6 +46,8 @@ function dibujoPlanta(e, id, nivel) {
 
 const MACETA = "M36 152H124L114 221Q113 227 107 227H53Q47 227 46 221Z";
 /** SVG completo: foto o dibujo, y la maceta con el agua que queda. */
+/** Maceta sola, para elegir el material. */
+const svgMaceta = barro => `<svg viewBox="26 143 108 90" aria-hidden="true"><path class="cristal" d="${MACETA}"/><path class="borde${barro ? " barro" : ""}" d="${MACETA}"/>${barro ? '<path class="labio" d="M33 149H127V163H33Z"/>' : '<path class="tierra" d="M37 153H123L121 163H39Z"/>'}</svg>`;
 /** Hueco en la balda: una maceta vacía para añadir otra planta. */
 const svgHueco = () => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="vacia" d="${MACETA}"/><path class="mas" d="M80 174V206M64 190H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
@@ -62,5 +64,5 @@ function svgPlanta(p, nivel, foto, { mm = 0, va = null } = {}) {
     ${foto ? `<image href="${esc(foto)}" x="22" y="16" width="116" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#f${p.id})"/>` : dibujoPlanta(e, p.id, nivel)}
     ${mm >= .1 ? gotas(mm) : ""}
     <g clip-path="url(#${id})"><rect class="cristal" x="30" y="150" width="100" height="80"/><rect class="agua" x="30" y="${227 - alto}" width="100" height="80" data-alto="${alto}"/><rect class="tierra" x="30" y="150" width="100" height="12"/></g>
-    <path class="borde" d="${MACETA}"/></g>${flecha(va, g)}</svg>`;
+    <path class="borde${p.barro ? " barro" : ""}" d="${MACETA}"/>${p.barro ? '<path class="labio" d="M33 149H127V163H33Z"/>' : ""}</g>${flecha(va, g)}</svg>`;
 }

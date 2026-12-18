@@ -11,7 +11,7 @@ function jardinera(s) {
   let ult = -9; const marcas = l.map(x => { const t = x.riego ? "riego" : x.entra > 0 ? "lluvia" : ""; if (!t || X(x) - ult < 2) return ""; ult = X(x); return `<svg class="${t}" viewBox="0 0 20 20" style="left:${X(x) / ancho * 100}%" aria-hidden="true">${ICONO[t]}</svg>`; }).join("");
   return `<article class="mes-p" data-id="${esc(p.id)}"><h3>${esc(p.nombre)}</h3><output>${resumen(p, l)}</output>
     ${svgPlanta({ ...p, id: p.id + "-m" }, s.n, p.foto)}
-    <div class="caja">${k >= 12 ? `<p>Sin datos hasta el ${fecha(l[0].d, { day: "numeric", month: "short" })}</p>` : ""}<div class="jar" style="left:${k / MES * 100}%">${marcas}<svg class="curva" viewBox="0 0 ${ancho} 100" preserveAspectRatio="none" aria-hidden="true"><path class="agua" d="M0 100${linea}V100Z"/></svg><i hidden></i><input type="range" min="0" max="${l.length - 1}" value="${l.length - 1}" aria-label="Agua de ${esc(p.nombre)} cada día" aria-valuetext="${esc(diaTxt(l.at(-1), h))}"></div></div>
+    <div class="caja">${k >= 12 ? `<p>Sin datos hasta el ${fecha(l[0].d, { day: "numeric", month: "short" })}</p>` : ""}<div class="jar${p.barro ? " barro" : ""}" style="left:${k / MES * 100}%">${marcas}<svg class="curva" viewBox="0 0 ${ancho} 100" preserveAspectRatio="none" aria-hidden="true"><path class="agua" d="M0 100${linea}V100Z"/></svg><i hidden></i><input type="range" min="0" max="${l.length - 1}" value="${l.length - 1}" aria-label="Agua de ${esc(p.nombre)} cada día" aria-valuetext="${esc(diaTxt(l.at(-1), h))}"></div></div>
     <div class="eje"><span>${fecha(masDias(h, -MES), { day: "numeric", month: "short" })}</span><span>${fecha(masDias(h, -MES / 2), { day: "numeric", month: "short" })}</span><span>Hoy</span></div></article>`;
 }
 function pintarMes() {

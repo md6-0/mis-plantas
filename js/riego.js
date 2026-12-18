@@ -15,13 +15,15 @@ const factorAire = (t, h) => Math.max(0.2, Math.min(3.5, sedAire(t, h) / sedAire
 const factorLuz = p => p.luz !== false ? 1 : p.sol > 0 ? 1 + 0.08 * p.sol : 0.8;
 /** Una maceta grande guarda más agua y tarda más en secarse. */
 const factorMaceta = cm => Math.pow(17 / cm, 0.7);
+/** El barro sin esmaltar es poroso y también se seca por las paredes: un 35 % más de gasto (estimación de partida). */
+const factorMaterial = p => p.barro ? 1.35 : 1;
 /** Agua que admite la maceta: la quinta parte de su volumen aproximado, en ml. */
 const capacidad = cm => Math.round(Math.pow(cm, 3) * 0.13 / 10) * 10;
 
 /** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda» y «Está seca». */
 function gasto(p, w) {
   const aire = p.fuera ? factorAire(w.t, w.h) : factorAire(w.casa, 50);
-  return aire * factorLuz(p) * factorMaceta(p.maceta) * (p.ajuste || 1) / p.dias;
+  return aire * factorLuz(p) * factorMaceta(p.maceta) * factorMaterial(p) * (p.ajuste || 1) / p.dias;
 }
 /** Parte de la maceta que llena la lluvia de un día (mm = litros por m²). Con menos de 2 mm apenas cala. */
 function lluvia(p, mm) {
