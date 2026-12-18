@@ -13,14 +13,14 @@ const litros = mm => (mm < 10 ? Math.round(mm * 10) / 10 : Math.round(mm)).toStr
 const tiempoHTML = w => w.min == null ? `<span class="g">${grados(w.t)} de media</span><span class="mm"></span>` : `<span class="g">${grados(w.min)} a ${grados(w.max)}</span><span class="mm${w.mm >= .05 ? " si" : ""}">${litros(w.mm)}</span>`;
 /** "Hoy", "Mañana", "Mar 22" o "14 ene" */
 function cuando(iso) { const n = diasEntre(hoy(), iso); return n <= 0 ? "Hoy" : n === 1 ? "Mañana" : n < 7 ? mayus(fecha(iso, { weekday: "short" })) + " " + Number(iso.slice(8)) : fecha(iso, { day: "numeric", month: "short" }); }
-const estado = p => { const n = nivelEn(p, hoy(), tiempoDe), d = proximoRiego(p, hoy(), tiempoDe); return { p, n, d, toca: d === hoy(), ml: falta(p, n) }; };
+const estado = p => { const n = nivelHoy(p, hoy(), tiempoDe), d = proximoRiego(p, hoy(), tiempoDe); return { p, n, d, toca: d === hoy(), va: tendencia(p, hoy(), tiempoDe), mm: p.fuera && p.lluvia ? llueveHoy() : 0, ml: falta(p, n) }; };
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* Ejemplos: solo en memoria, no se guardan */
 function ejemplos() { const h = hoy(), m = (n, especie, dias, maceta, x) => ({ id: "ej" + especie, nombre: n, especie, dias: ESPECIES[especie].dias, maceta, regada: masDias(h, -dias), nivel: 1, ...x });
-  return [m("Limonero", "limonero", 6, 30, { fuera: true }), m("Albahaca", "albahaca", 3, 14, { fuera: true }), m("Geranio", "geranio", 3, 18, { fuera: true }), m("Lavanda", "lavanda", 8, 20, { fuera: true }), m("Monstera", "monstera", 5, 24), m("Poto", "poto", 8, 15), m("Helecho", "helecho", 2, 17), m("Orquídea", "orquidea", 3, 12), m("Sansevieria", "sansevieria", 9, 17), m("Cactus", "cactus", 22, 10)]; }
+  return [m("Limonero", "limonero", 6, 30, { fuera: true, lluvia: true }), m("Albahaca", "albahaca", 3, 14, { fuera: true }), m("Geranio", "geranio", 3, 18, { fuera: true, lluvia: true }), m("Lavanda", "lavanda", 8, 20, { fuera: true, lluvia: true }), m("Monstera", "monstera", 5, 24), m("Poto", "poto", 8, 15), m("Helecho", "helecho", 2, 17), m("Orquídea", "orquidea", 3, 12), m("Sansevieria", "sansevieria", 9, 17), m("Cactus", "cactus", 22, 10)]; }
 
-function plantaHTML(s) { return `<button class="planta${s.toca ? " hoy" : ""}" data-id="${esc(s.p.id)}">${svgPlanta(s.p, s.n, s.p.foto)}<b>${esc(s.p.nombre)}</b><span><i style="font-style:normal">${cuando(s.d)}</i><br>${s.ml ? "Faltan " + agua(s.ml) : "Llena"}</span></button>`; }
+function plantaHTML(s) { return `<button class="planta${s.toca ? " hoy" : ""}" data-id="${esc(s.p.id)}">${svgPlanta(s.p, s.n, s.p.foto, s)}<b>${esc(s.p.nombre)}</b><span><i style="font-style:normal">${cuando(s.d)}</i><br>${s.ml ? "Faltan " + agua(s.ml) : "Llena"}${s.va ? `<em class="oculto">, ${s.va > 0 ? "gana" : "pierde"} agua desde ayer</em>` : ""}</span></button>`; }
 function pintar() {
   const S = PLANTAS.map(estado).sort((a, b) => a.d.localeCompare(b.d) || a.n - b.n), T = S.filter(s => s.toca), h = hoy(), w = tiempoDe(h), sig = S[0];
   $("#titulo").textContent = !S.length ? "Aún no hay plantas" : T.length ? (T.length === 1 ? "Hoy toca regar una" : `Hoy toca regar ${T.length}`) : "Hoy no toca regar";
@@ -36,8 +36,8 @@ function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").ma
 function aviso(txt, deshacer) { clearTimeout(reloj); const a = $("#aviso"); a.hidden = false; a.firstElementChild.textContent = txt; const b = $("#deshacer"); b.hidden = !deshacer; b.onclick = () => { a.hidden = true; deshacer(); }; reloj = setTimeout(() => a.hidden = true, 8000); }
 async function guardar(p) { const i = PLANTAS.findIndex(x => x.id === p.id); i < 0 ? PLANTAS.push(p) : PLANTAS[i] = p; pintar(); if (!ejemplo) try { await almacen.poner(p); } catch { aviso("No se ha podido guardar"); } }
 async function regar(l) {
-  const viejas = l.map(p => ({ ...p })), antes = l.map(p => [p.id, nivelEn(p, hoy(), tiempoDe)]);
-  const g = Promise.all(l.map(p => guardar({ ...p, regada: hoy(), medida: null, nivel: 1, riegos: [hoy(), ...(p.riegos || [])].slice(0, 20) }))); subirAgua(antes);
+  const viejas = l.map(p => ({ ...p })), antes = l.map(p => [p.id, nivelHoy(p, hoy(), tiempoDe)]);
+  const g = Promise.all(l.map(p => guardar({ ...p, regada: hoy(), medida: null, mojada: null, nivel: 1, riegos: [hoy(), ...(p.riegos || [])].slice(0, 20) }))); subirAgua(antes);
   aviso(l.length === 1 ? `${l[0].nombre}, regada` : `${l.length} plantas regadas`, () => viejas.forEach(guardar)); await g;
 }
 
@@ -47,14 +47,14 @@ const solTxt = h => h ? `${h} h al día` : "nada";
 const cerrar = d => { d.close(); d.innerHTML = ""; };
 function ficha(pid) {
   const s = estado(PLANTAS.find(x => x.id === pid)), p = s.p, d = $("#v"), dias = diasEntre(p.regada, hoy());
-  d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, p.foto)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
+  d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, p.foto, s)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
     <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : grados(AJUSTES.casa)}</dd><dt>Sol directo</dt><dd>${p.luz !== false ? "no, solo luz" : solTxt(p.sol)}</dd></dl></div></div>
     <div class="botones"><button class="bot regar" id="f-r">Regar</button>${s.n < .5 ? '<button class="bot" id="f-h">Sigue húmeda</button>' : ""}${s.toca || dias <= 0 ? "" : '<button class="bot" id="f-s">Está seca</button>'}<button class="bot" id="f-e">Editar</button><button class="bot" id="f-c">Cerrar</button></div>`;
   d.showModal(); $("#f-c").onclick = () => cerrar(d); $("#f-r").onclick = () => { cerrar(d); regar([p]); }; $("#f-e").onclick = () => editar(p);
   /* Se ha secado antes de lo previsto: toca hoy y, desde ahora, la planta gasta un 15 % más */
-  if (!s.toca && dias > 0) $("#f-s").onclick = () => { const v = { ...p }; cerrar(d); guardar({ ...p, medida: hoy(), nivel: 0, ajuste: Math.min(2.5, (p.ajuste || 1) * 1.15) }); aviso(`${p.nombre}, toca hoy`, () => guardar(v)); };
+  if (!s.toca && dias > 0) $("#f-s").onclick = () => { const v = { ...p }; cerrar(d); guardar({ ...p, medida: hoy(), mojada: tiempoDe(hoy()).cae, nivel: 0, ajuste: Math.min(2.5, (p.ajuste || 1) * 1.15) }); aviso(`${p.nombre}, toca hoy`, () => guardar(v)); };
   /* La tierra manda: se aplaza el riego y, desde ahora, la planta gasta un 15 % menos */
-  if (s.n < .5) $("#f-h").onclick = () => { const v = { ...p }; cerrar(d); guardar({ ...p, medida: hoy(), nivel: Math.max(s.n, .3), ajuste: Math.max(.4, (p.ajuste || 1) * .85) }); aviso(`${p.nombre}, riego aplazado`, () => guardar(v)); };
+  if (s.n < .5) $("#f-h").onclick = () => { const v = { ...p }; cerrar(d); guardar({ ...p, medida: hoy(), mojada: tiempoDe(hoy()).cae, nivel: Math.max(s.n, .3), ajuste: Math.max(.4, (p.ajuste || 1) * .85) }); aviso(`${p.nombre}, riego aplazado`, () => guardar(v)); };
 }
 
 /* Alta y edición */
@@ -80,7 +80,7 @@ function editar(p) {
   f.onsubmit = e => { e.preventDefault(); const especie = f.especie.value, dias = nueva || especie !== p.especie ? ESPECIES[especie].dias : p.dias, regada = $("#e-r").value;
     if (!regada || regada > hoy()) return mal("El último riego no puede ser posterior a hoy.");
     const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), fuera, lluvia: fuera && $("#e-l").checked, luz: $("#e-i").checked, sol: $("#e-i").checked ? 0 : Number($("#e-s").value) };
-    if (regada !== p.regada) Object.assign(q, { regada, medida: null, nivel: 1 }); if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
+    if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
     if (ejemplo && nueva) { ejemplo = false; PLANTAS = []; } cerrar(d); guardar(q); };
 }
 
@@ -107,7 +107,7 @@ document.addEventListener("click", e => { const b = e.target.closest(".planta");
 $("#nueva").onclick = () => editar(); $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
 $("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
 $("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); editar(); };
-let dia = hoy(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (dia !== hoy()) { dia = hoy(); pintar(); } if (TIEMPO.fecha !== hoy() && await actualizarTiempo()) pintar(); });
+const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (ahora !== marca()) { ahora = marca(); pintar(); } if (Date.now() - (TIEMPO.hora || 0) > 36e5 && await actualizarTiempo()) pintar(); });
 
 (async () => {
   cargarTiempo(); await abrirAlmacen();

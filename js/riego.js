@@ -28,19 +28,31 @@ function lluvia(p, mm) {
   if (!p.fuera || !p.lluvia || !(mm >= 2)) return 0;
   return mm * Math.PI * Math.pow(p.maceta / 200, 2) * 1000 / capacidad(p.maceta);
 }
-/** Nivel de agua al llegar a un día. tiempo(iso) → { t y h: temperatura y humedad medias de fuera, mm: lluvia, casa: temperatura de dentro }. */
+/** Día desde el que se cuenta: el último riego o, si es posterior, el día en que se miró la tierra. */
+const desde = p => p.medida || p.regada;
+/** Lluvia que entra un día. Si ese día se miró la tierra, la que ya había caído (p.mojada, en mm) no cuenta otra vez. */
+const entra = (p, d, mm) => Math.max(0, lluvia(p, mm) - (d === p.medida ? lluvia(p, p.mojada || 0) : 0));
+/** Nivel de agua al empezar un día. tiempo(iso) → { t y h: temperatura y humedad medias de fuera, mm: lluvia del día, cae: la que ya ha caído, casa: temperatura de dentro }. */
 function nivelEn(p, iso, tiempo) {
   let n = p.nivel == null ? 1 : p.nivel;
-  for (let d = p.medida || p.regada; d < iso; d = masDias(d, 1)) { const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + lluvia(p, w.mm)); }
+  for (let d = desde(p); d < iso; d = masDias(d, 1)) { const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); }
   return n;
+}
+/** Nivel ahora: el de esta mañana más la lluvia que ya ha caído hoy. */
+const nivelHoy = (p, hoy, tiempo) => Math.min(1, nivelEn(p, hoy, tiempo) + entra(p, hoy, tiempo(hoy).cae || 0));
+/** Desde ayer: 1 si la maceta ha ganado agua, -1 si la ha perdido y 0 si sigue igual (llena o ya seca). */
+function tendencia(p, hoy, tiempo) {
+  const ayer = masDias(hoy, -1); if (p.regada === hoy && !p.medida) return 1;
+  const d = desde(p) === hoy ? entra(p, hoy, tiempo(hoy).cae || 0) - gasto(p, tiempo(ayer)) : nivelHoy(p, hoy, tiempo) - nivelEn(p, ayer, tiempo);
+  return Math.abs(d) < 1e-4 ? 0 : Math.sign(d);
 }
 /** Primer día, desde hoy, en que le toca agua (como mucho, a 120 días). */
 function proximoRiego(p, hoy, tiempo) {
   let n = nivelEn(p, hoy, tiempo), d = hoy;
-  for (let i = 0; i < 120; i++) { if (n <= 0.02) return d; const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + lluvia(p, w.mm)); d = masDias(d, 1); }
+  for (let i = 0; i < 120; i++) { if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02) return d; const w = tiempo(d); n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
   return d;
 }
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p.maceta) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, nivelHoy, tendencia, proximoRiego, falta, masDias, diasEntre };

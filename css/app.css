@@ -1,8 +1,8 @@
 /* Regadera. Dos sitios, dos colores: fuera, el ocre de la terraza; dentro, el malva de la pared. El azul es siempre agua. */
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
-:root{--fuera:#f3bf45;--dentro:#cdbfe6;--suelo:#17382a;--tinta:#14251c;--balda-f:#b5701f;--balda-d:#6b5596;--agua:#1c58d9;--hoja:#fffdf8;--linea:#cfd6cf;--claro:#f3f1e4;--suave:#b9cdbd;--rojo:#a82a20;--cristal:rgba(255,255,255,.62);--borde:rgba(20,37,28,.75);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}}
-:root[data-theme=dark]{--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}
+:root{--fuera:#f3bf45;--dentro:#cdbfe6;--suelo:#17382a;--tinta:#14251c;--balda-f:#b5701f;--balda-d:#6b5596;--agua:#1c58d9;--hoja:#fffdf8;--linea:#cfd6cf;--claro:#f3f1e4;--suave:#b9cdbd;--rojo:#a82a20;--verde:#12622e;--cristal:rgba(255,255,255,.62);--borde:rgba(20,37,28,.75);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--verde:#7fe0a0;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}}
+:root[data-theme=dark]{--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--verde:#7fe0a0;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--suelo);color:var(--tinta);font:17px/1.4 Gabarito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
@@ -22,7 +22,7 @@ h1,h2,p{margin:0}
 
 /* Sitios: cada fila es una balda */
 .sitio{padding:0 max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));--fila:296px;--alto:196px}
-.sitio.f{background:var(--fuera);--balda:var(--balda-f)}.sitio.d{background:var(--dentro);--balda:var(--balda-d);padding-top:22px}
+.sitio.f{background:var(--fuera);--fondo:var(--fuera);--balda:var(--balda-f)}.sitio.d{background:var(--dentro);--fondo:var(--dentro);--balda:var(--balda-d);padding-top:22px}
 .sitio header{display:flex;justify-content:space-between;align-items:baseline;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
 .temp{font-size:18px;font-weight:700;letter-spacing:0}button.temp{min-width:44px;text-align:right}
 .balda{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));grid-auto-rows:var(--fila);margin:0 -16px;padding:0 10px;background:linear-gradient(transparent var(--alto),var(--balda) 0 calc(var(--alto) + 9px),transparent 0) 0 0/100% var(--fila)}
@@ -33,6 +33,10 @@ h1,h2,p{margin:0}
 .planta.hoy span{font-weight:800}
 .planta:hover b{text-decoration:underline;text-underline-offset:3px}
 .cristal{fill:var(--cristal)}.agua{fill:var(--agua)}.tierra{fill:#4a3526}.borde{fill:none;stroke:var(--borde);stroke-width:3;stroke-linejoin:round}
+.gana,.pierde{stroke:var(--fondo);stroke-width:5;stroke-linejoin:round;paint-order:stroke}.gana{fill:var(--verde)}.pierde{fill:var(--rojo)}
+.gotas path{fill:none;stroke:var(--agua);stroke-width:3;stroke-linecap:round;animation:cae 1s linear infinite}
+@keyframes cae{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .vacio{padding:10px 0 20px}
 
 /* Próximos días, sobre la tierra */
