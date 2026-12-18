@@ -1,0 +1,108 @@
+"use strict";
+/* Pantalla: inicio con las plantas en su sitio, ficha, alta y edición, y ciudad. */
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let PLANTAS = [], ejemplo = false, reloj = 0;
+const hoy = () => isoDe(new Date());
+const fecha = (iso, o) => new Date(iso + "T12:00").toLocaleDateString("es-ES", o);
+const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+const agua = ml => ml >= 1000 ? (ml / 1000).toFixed(1).replace(".0", "").replace(".", ",") + " l" : ml + " ml";
+const grados = t => Math.round(t) + "°", aireFuera = w => `${grados(w.t)} y ${Math.round(w.h)} % de humedad`;
+/** "Hoy", "Mañana", "Mar 22" o "14 ene" */
+function cuando(iso) { const n = diasEntre(hoy(), iso); return n <= 0 ? "Hoy" : n === 1 ? "Mañana" : n < 7 ? mayus(fecha(iso, { weekday: "short" })) + " " + Number(iso.slice(8)) : fecha(iso, { day: "numeric", month: "short" }); }
+const estado = p => { const n = nivelEn(p, hoy(), tiempoDe), d = proximoRiego(p, hoy(), tiempoDe); return { p, n, d, toca: d === hoy(), ml: falta(p, n) }; };
+const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* Ejemplos: solo en memoria, no se guardan */
+function ejemplos() { const h = hoy(), m = (n, especie, dias, maceta, x) => ({ id: "ej" + especie, nombre: n, especie, dias: ESPECIES[especie].dias, maceta, regada: masDias(h, -dias), nivel: 1, ...x });
+  return [m("Limonero", "limonero", 6, 30, { fuera: true }), m("Albahaca", "albahaca", 3, 14, { fuera: true }), m("Geranio", "geranio", 3, 18, { fuera: true }), m("Lavanda", "lavanda", 8, 20, { fuera: true }), m("Monstera", "monstera", 5, 24), m("Poto", "poto", 8, 15), m("Helecho", "helecho", 2, 17), m("Orquídea", "orquidea", 3, 12), m("Sansevieria", "sansevieria", 9, 17), m("Cactus", "cactus", 22, 10)]; }
+
+function plantaHTML(s) { return `<button class="planta${s.toca ? " hoy" : ""}" data-id="${esc(s.p.id)}">${svgPlanta(s.p, s.n, s.p.foto)}<b>${esc(s.p.nombre)}</b><span><i style="font-style:normal">${cuando(s.d)}</i><br>${s.ml ? "Faltan " + agua(s.ml) : "Llena"}</span></button>`; }
+function pintar() {
+  const S = PLANTAS.map(estado).sort((a, b) => a.d.localeCompare(b.d) || a.n - b.n), T = S.filter(s => s.toca), h = hoy(), w = tiempoDe(h), sig = S[0];
+  $("#titulo").textContent = !S.length ? "Aún no hay plantas" : T.length ? (T.length === 1 ? "Hoy toca regar una" : `Hoy toca regar ${T.length}`) : "Hoy no toca regar";
+  $("#que").textContent = T.length ? `${agua(T.reduce((a, s) => a + s.ml, 0))} de agua en total` : sig ? `La siguiente es ${sig.p.nombre}, ${diasEntre(h, sig.d) === 1 ? "mañana" : "el " + fecha(sig.d, { weekday: "long", day: "numeric", month: "long" })}` : "";
+  $("#regar").hidden = !T.length; $("#regar").textContent = T.length === 1 ? `Regar ${T[0].p.nombre}` : `Regar las ${T.length}`;
+  $("#ciudad").textContent = TIEMPO.lugar.nombre; $("#ejemplo").hidden = !ejemplo;
+  for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, grados(w.casa)]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = !l.length; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join(""); }
+  $("#dias").hidden = !S.length;
+  $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b><span class="g">${grados(tiempoDe(d).t)}</span><span${l.length ? "" : ' class="nada"'}>${l.length ? l.map(s => esc(s.p.nombre)).join(", ") : "Ninguna"}</span></li>`; }).join("");
+}
+/** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
+function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - 75 * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
+function aviso(txt, deshacer) { clearTimeout(reloj); const a = $("#aviso"); a.hidden = false; a.firstElementChild.textContent = txt; const b = $("#deshacer"); b.hidden = !deshacer; b.onclick = () => { a.hidden = true; deshacer(); }; reloj = setTimeout(() => a.hidden = true, 8000); }
+async function guardar(p) { const i = PLANTAS.findIndex(x => x.id === p.id); i < 0 ? PLANTAS.push(p) : PLANTAS[i] = p; pintar(); if (!ejemplo) try { await almacen.poner(p); } catch { aviso("No se ha podido guardar"); } }
+async function regar(l) {
+  const viejas = l.map(p => ({ ...p })), antes = l.map(p => [p.id, nivelEn(p, hoy(), tiempoDe)]);
+  const g = Promise.all(l.map(p => guardar({ ...p, regada: hoy(), nivel: 1, riegos: [hoy(), ...(p.riegos || [])].slice(0, 20) }))); subirAgua(antes);
+  aviso(l.length === 1 ? `${l[0].nombre}, regada` : `${l.length} plantas regadas`, () => viejas.forEach(guardar)); await g;
+}
+
+/* Ficha */
+const cerrar = d => { d.close(); d.innerHTML = ""; };
+function ficha(pid) {
+  const s = estado(PLANTAS.find(x => x.id === pid)), p = s.p, d = $("#v"), dias = diasEntre(p.regada, hoy());
+  d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, p.foto)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
+    <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : grados(AJUSTES.casa)}</dd></dl></div></div>
+    <div class="botones"><button class="bot regar" id="f-r">Regar</button>${s.n < .5 ? '<button class="bot" id="f-h">Sigue húmeda</button>' : ""}<button class="bot" id="f-e">Editar</button><button class="bot" id="f-c">Cerrar</button></div>`;
+  d.showModal(); $("#f-c").onclick = () => cerrar(d); $("#f-r").onclick = () => { cerrar(d); regar([p]); }; $("#f-e").onclick = () => editar(p);
+  /* La tierra manda: se aplaza el riego y, desde ahora, la planta gasta un 15 % menos */
+  if (s.n < .5) $("#f-h").onclick = () => { const v = { ...p }; cerrar(d); guardar({ ...p, regada: hoy(), nivel: Math.max(s.n, .3), ajuste: Math.max(.4, (p.ajuste || 1) * .85) }); aviso(`${p.nombre}, riego aplazado`, () => guardar(v)); };
+}
+
+/* Alta y edición */
+function editar(p) {
+  const nueva = !p, d = $("#v"); p = p ? { ...p } : { id: id(), nombre: "", especie: "poto", dias: ESPECIES.poto.dias, maceta: 17, regada: hoy(), nivel: 1 }; let foto = p.foto, propio = !nueva && p.nombre !== ESPECIES[p.especie].n, diasTocado = !nueva;
+  d.innerHTML = `<form id="e"><div class="cuerpo"><h2>${nueva ? "Nueva planta" : esc(p.nombre)}</h2>
+    <fieldset><legend>Qué planta es</legend><div class="elige">${Object.entries(ESPECIES).map(([k, e]) => `<label class="op"><input type="radio" name="especie" value="${k}"${k === p.especie ? " checked" : ""}>${svgPlanta({ id: "m" + k, especie: k, maceta: 17 }, .8)}${e.n}</label>`).join("")}</div></fieldset>
+    <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${ESPECIES[p.especie].n}" autocomplete="off"></label>
+    <fieldset><legend>Dónde está</legend><div class="sitios"><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
+    <label><span>Maceta de <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
+    <div class="dos"><label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label><label>Días entre riegos a 20°<input type="number" id="e-d" min="1" max="90" inputmode="numeric" value="${p.dias}"></label></div>
+    <div class="botones" style="padding:0"><label class="bot foto">${foto ? "Cambiar foto" : "Añadir foto"}<input type="file" id="e-f" accept="image/*"></label>${foto ? '<button type="button" class="bot" id="e-sf">Quitar foto</button>' : ""}</div><p class="mal" id="e-x" hidden></p></div>
+    <div class="botones"><button class="bot regar">${nueva ? "Añadir" : "Guardar cambios"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar planta</button>'}</div></form>`;
+  if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = f.querySelector('[name=especie]:checked').parentElement; el.scrollLeft = m.offsetLeft - el.clientWidth / 2 + 42;
+  const ll = () => $("#e-lc").hidden = f.sitio.value !== "f"; ll();
+  f.oninput = e => { if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; if (!diasTocado || !nueva) $("#e-d").value = s.dias; if (nueva) f.sitio.value = s.fuera ? "f" : "d"; } if (e.target.id === "e-n") propio = !!e.target.value; if (e.target.id === "e-d") diasTocado = true; $("#e-mo").value = $("#e-m").value; ll(); };
+  const mal = t => { $("#e-x").hidden = false; $("#e-x").textContent = t; };
+  $("#e-f").onchange = async e => { try { if (e.target.files[0]) { foto = await guardarFoto(e.target.files[0]); e.target.parentElement.firstChild.data = "Foto añadida"; } } catch { mal("No se ha podido leer la foto. Prueba con un JPG o un PNG."); } };
+  if ($("#e-sf")) $("#e-sf").onclick = e => { foto = null; e.target.remove(); };
+  $("#e-c").onclick = () => cerrar(d);
+  if (!nueva) $("#e-b").onclick = e => { if (!e.target.dataset.si) { e.target.dataset.si = 1; e.target.textContent = "¿Eliminar?"; setTimeout(() => { if (e.target.isConnected) { delete e.target.dataset.si; e.target.textContent = "Eliminar planta"; } }, 4000); return; } cerrar(d); PLANTAS = PLANTAS.filter(x => x.id !== p.id); pintar(); if (!ejemplo) almacen.quitar(p.id).catch(() => aviso("No se ha podido eliminar")); aviso(`${p.nombre}, eliminada`, () => guardar(p)); };
+  f.onsubmit = e => { e.preventDefault(); const especie = f.especie.value, dias = Number($("#e-d").value), regada = $("#e-r").value;
+    if (!(dias >= 1 && dias <= 90)) return mal("Los días entre riegos van de 1 a 90."); if (!regada || regada > hoy()) return mal("El último riego no puede ser posterior a hoy.");
+    const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), fuera, lluvia: fuera && $("#e-l").checked };
+    if (regada !== p.regada) Object.assign(q, { regada, nivel: 1 }); if (dias !== p.dias || especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
+    if (ejemplo && nueva) { ejemplo = false; PLANTAS = []; } cerrar(d); guardar(q); };
+}
+
+/* Temperatura de casa, puesta a mano */
+function casa() {
+  const d = $("#v");
+  d.innerHTML = `<form id="t"><div class="cuerpo"><h2>Temperatura de casa</h2><label><output class="falta" id="t-o" style="margin:0">${AJUSTES.casa}°</output><input type="range" id="t-r" min="14" max="32" value="${AJUSTES.casa}" aria-label="Grados"></label></div><div class="botones"><button class="bot regar">Guardar</button><button type="button" class="bot" id="t-c">Cancelar</button></div></form>`;
+  d.showModal(); $("#t-r").oninput = e => $("#t-o").value = e.target.value + "°"; $("#t-c").onclick = () => cerrar(d);
+  $("#t").onsubmit = e => { e.preventDefault(); AJUSTES = { ...AJUSTES, casa: Number($("#t-r").value) }; cerrar(d); pintar(); almacen.ponerAjustes(AJUSTES).catch(() => aviso("No se ha podido guardar")); };
+}
+
+/* Ciudad */
+function ciudad() {
+  const d = $("#v"), est = TIEMPO.fecha ? `Tiempo del ${fecha(TIEMPO.fecha, { day: "numeric", month: "long" })}.` : "Sin previsión. Se usa la media de cada mes en Alicante.";
+  d.innerHTML = `<form id="c"><div class="cuerpo"><h2>${esc(TIEMPO.lugar.nombre)}</h2><p id="c-e">${est}</p><label>Otra ciudad<input id="c-q" autocomplete="off"></label><div class="lista" id="c-l"></div></div><div class="botones"><button class="bot regar">Buscar</button><button type="button" class="bot" id="c-c">Cerrar</button></div></form>`;
+  d.showModal(); $("#c-c").onclick = () => cerrar(d);
+  $("#c").onsubmit = async e => { e.preventDefault(); const q = $("#c-q").value.trim(), l = $("#c-l"); if (!q) return; l.textContent = "Buscando…";
+    try { const r = await buscarLugar(q); if (!l.isConnected) return; l.innerHTML = r.length ? r.map((x, i) => `<button type="button" data-i="${i}"><b>${esc(x.nombre)}</b> ${esc(x.zona)}</button>`).join("") : `No aparece ninguna ciudad con el nombre "${esc(q)}".`;
+      l.onclick = async ev => { const b = ev.target.closest("[data-i]"); if (!b) return; const x = r[b.dataset.i]; l.textContent = "Cargando el tiempo…"; if (await actualizarTiempo({ nombre: x.nombre, lat: x.lat, lon: x.lon })) { cerrar(d); pintar(); } else l.textContent = "No se ha podido cargar el tiempo de esa ciudad."; };
+    } catch { if (l.isConnected) l.textContent = "No hay conexión con el servicio del tiempo."; } };
+}
+
+document.addEventListener("click", e => { const b = e.target.closest(".planta"); if (b) ficha(b.dataset.id); });
+$("#nueva").onclick = () => editar(); $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
+$("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
+$("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); editar(); };
+let dia = hoy(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (dia !== hoy()) { dia = hoy(); pintar(); } if (TIEMPO.fecha !== hoy() && await actualizarTiempo()) pintar(); });
+
+(async () => {
+  cargarTiempo(); await abrirAlmacen();
+  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; $("#nueva").hidden = true; return; }
+  if (await actualizarTiempo()) { if (ejemplo) PLANTAS = ejemplos(); pintar(); }
+  if ("serviceWorker" in navigator && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();

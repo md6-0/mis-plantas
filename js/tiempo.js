@@ -1,0 +1,25 @@
+"use strict";
+/* Temperatura, humedad y lluvia de cada día: Open-Meteo (gratis y sin clave), con los últimos 60 días y los 16 siguientes.
+   Se guarda en el dispositivo. Los días sin dato usan la media del mes en Alicante. */
+const MEDIAS = [11.7, 12.3, 14.2, 16.1, 19.1, 22.9, 25.5, 26, 23.5, 19.7, 15.4, 12.6], HUMEDAD = 67;
+const LUGAR = { nombre: "Alicante", lat: 38.3452, lon: -0.481 };
+let TIEMPO = { lugar: LUGAR, dias: {}, fecha: null, red: null };
+
+function cargarTiempo() { try { const t = JSON.parse(localStorage.getItem("regadera-tiempo")); if (t && t.lugar && t.dias) TIEMPO = { ...TIEMPO, ...t, red: null }; } catch {}
+  if (!TIEMPO.fecha && window.PREVISION_GUARDADA && TIEMPO.lugar.nombre === "Alicante") Object.assign(TIEMPO, window.PREVISION_GUARDADA); }
+const tiempoDe = iso => ({ t: MEDIAS[Number(iso.slice(5, 7)) - 1], h: HUMEDAD, mm: 0, ...TIEMPO.dias[iso], casa: AJUSTES.casa });
+async function pedir(url) { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json(); } finally { clearTimeout(t); } }
+
+async function actualizarTiempo(lugar = TIEMPO.lugar) {
+  try {
+    const d = (await pedir(`https://api.open-meteo.com/v1/forecast?latitude=${lugar.lat}&longitude=${lugar.lon}&hourly=temperature_2m,relative_humidity_2m,precipitation&past_days=60&forecast_days=16&timezone=auto`)).hourly, suma = {};
+    const dias = lugar.nombre === TIEMPO.lugar.nombre ? { ...TIEMPO.dias } : {};
+    d.time.forEach((x, i) => { const t = d.temperature_2m[i], h = d.relative_humidity_2m[i]; if (t == null || h == null) return; const s = suma[x.slice(0, 10)] ||= { n: 0, t: 0, h: 0, mm: 0 }; s.n++; s.t += t; s.h += h; s.mm += d.precipitation[i] || 0; });
+    for (const k in suma) { const s = suma[k]; if (s.n >= 12) dias[k] = { t: s.t / s.n, h: s.h / s.n, mm: s.mm }; }
+    const viejo = masDias(isoDe(new Date()), -150); for (const k in dias) if (k < viejo) delete dias[k];
+    TIEMPO = { lugar, dias, fecha: isoDe(new Date()), red: true };
+    try { localStorage.setItem("regadera-tiempo", JSON.stringify(TIEMPO)); } catch {}
+  } catch { TIEMPO.red = false; return false; }
+  return true;
+}
+async function buscarLugar(q) { const r = await pedir("https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=" + encodeURIComponent(q)); return (r.results || []).map(x => ({ nombre: x.name, zona: [x.admin1, x.country].filter(Boolean).join(", "), lat: x.latitude, lon: x.longitude })); }

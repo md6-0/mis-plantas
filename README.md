@@ -1,0 +1,24 @@
+# Regadera
+
+https://md6-0.github.io/mis-plantas/
+
+App para saber cuándo regar las plantas de casa. Cada planta aparece en una maceta de cristal con el agua que le queda, y se va venciendo según se seca.
+
+## Cómo calcula el riego
+Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con una maceta de 17 cm. Es una estimación y se puede cambiar en cada planta. A partir de ahí (`js/riego.js`):
+
+- **Aire.** El gasto sigue el déficit de presión de vapor: sube con el calor y baja con la humedad. Un día de 20 °C y 50 % de humedad vale 1. Las de fuera usan la temperatura y la humedad medias de cada día. Las de dentro, la temperatura de casa, que se pone a mano, con una humedad fija del 50 %.
+- **Maceta.** Cuanto más grande, más tarda en secarse y más agua admite.
+- **Lluvia.** Cuenta para las de fuera que tengan marcado "Le cae la lluvia".
+- **"Sigue húmeda".** Aplaza el riego y baja un 15 % el gasto de esa planta.
+
+## Datos
+El tiempo sale de [Open-Meteo](https://open-meteo.com), sin clave. Sin conexión se usa lo último descargado y, si falta algún día, la media del mes en Alicante. Las plantas y las fotos se guardan en el navegador del dispositivo.
+
+## Ponerla en marcha
+Son archivos estáticos: basta un servidor web (`python3 -m http.server`) o GitHub Pages. Con cada cambio, sube `VERSION` en `sw.js`.
+
+## Pruebas
+`node --test tests/riego.test.js` comprueba el cálculo. `node tests/pantalla.js` recorre la app en un navegador (necesita Playwright).
+
+Fuente: Gabarito, licencia OFL (`fonts/LICENSE-Gabarito.txt`).
