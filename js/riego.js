@@ -54,7 +54,32 @@ function proximoRiego(p, hoy, tiempo) {
   for (let i = 0; i < 120; i++) { const w = tiempo(d); if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02 && !esperaLluvia(p, d, w, hoy)) return d; n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
   return d;
 }
+/** Lo que ha pasado con la planta: cada riego y cada vez que se miró la tierra. { d: día, n: nivel, a: ajuste desde entonces, m: mm ya caídos, riego }.
+    Las plantas anteriores a la 1.7 no lo tienen y se deduce de sus riegos. */
+function eventos(p) {
+  if (p.eventos) return p.eventos;
+  const a = p.ajuste || 1, l = (p.riegos || []).filter(d => d < p.regada).map(d => ({ d, n: 1, a, riego: true })), n = p.nivel == null ? 1 : p.nivel;
+  l.push({ d: p.regada, n: p.medida ? 1 : n, a, riego: !!p.medida || n === 1 }); if (p.medida) l.push({ d: p.medida, n, a, m: p.mojada || 0, riego: false });
+  return l.sort((x, y) => x.d.localeCompare(y.d));
+}
+/** Apunta en q el último cambio. Si el último riego pasa a una fecha anterior, se borra lo que hubiera después. */
+function apuntar(p, q) {
+  const riego = !q.medida, d = desde(q), antes = p ? eventos(p).filter(e => riego ? e.d < d || (e.d === d && !e.riego) : true) : [];
+  return { ...q, eventos: [...antes, { d, n: q.nivel, a: q.ajuste || 1, m: q.mojada || 0, riego }].slice(-60) };
+}
+/** Nivel de cada día de los últimos `dias`, desde que hay datos: [{ d, antes: nivel antes de regar, n, riego, mm, entra: parte que llenó la lluvia }]. */
+function serie(p, hoy, tiempo, dias) {
+  const ev = eventos(p), ini = masDias(hoy, -dias), l = []; let n = null, act = null, lleno = 0;
+  for (let d = ev[0].d; d <= hoy; d = masDias(d, 1)) {
+    const antes = n, e = ev.filter(x => x.d === d), w = tiempo(d); for (const x of e) { n = x.n; act = x; }
+    const pp = { ...p, ajuste: act.a, medida: act.d === d && !act.riego ? d : null, mojada: act.m }; lleno = entra(pp, d, d === hoy ? w.cae || 0 : w.mm);
+    if (d >= ini) l.push({ d, antes, n, riego: e.some(x => x.riego), mm: d === hoy ? w.cae || 0 : w.mm, entra: lleno });
+    n = Math.min(1, Math.max(0, n - gasto(pp, w)) + lleno);
+  }
+  if (l.length) l.at(-1).n = nivelHoy(p, hoy, tiempo);
+  return l;
+}
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p.maceta) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, nivelHoy, tendencia, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };
