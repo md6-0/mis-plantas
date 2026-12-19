@@ -31,10 +31,10 @@ function pintar() {
   difuminar(); $("#dias").hidden = !S.length; $("#exportar").hidden = ejemplo || !S.length || !!almacen.nube;
   $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
-/** Difumina las plantas que quedan cortadas en los lados de cada balda: solo lo que se ve de ellas, sin tocar a las enteras. */
+/** Difumina las plantas que quedan cortadas en los lados de cada balda: solo una franja estrecha en el borde, sin tocar a las enteras. */
 function difuminar() {
   for (const b of document.querySelectorAll(".fila .balda")) { const a = b.scrollLeft, z = a + b.clientWidth; let izq = 0, der = 0;
-    for (const x of b.children) { const l = x.offsetLeft - b.offsetLeft, r = l + x.offsetWidth; if (l < a - 1 && r > a) izq = Math.min(72, r - a); if (r > z + 1 && l < z) der = Math.min(72, z - l); }
+    for (const x of b.children) { const l = x.offsetLeft - b.offsetLeft, r = l + x.offsetWidth; if (l < a - 1 && r > a) izq = Math.min(22, r - a); if (r > z + 1 && l < z) der = Math.min(22, z - l); }
     b.style.setProperty("--izq", izq + "px"); b.style.setProperty("--der", der + "px"); }
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
