@@ -16,7 +16,7 @@ Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con un
 - **"Sigue húmeda" y "Está seca".** Aplazan o adelantan el riego y ajustan un 15 % el gasto de esa planta.
 
 ## Datos
-El tiempo sale de [Open-Meteo](https://open-meteo.com), sin clave. Sin conexión se usa lo último descargado y, si falta algún día, la media del mes en Alicante. Las plantas y las fotos se guardan en el navegador del dispositivo.
+El tiempo sale de [Open-Meteo](https://open-meteo.com), sin clave. Sin conexión se usa lo último descargado y, si falta algún día, la media del mes en Alicante. Las plantas y las fotos se guardan en el navegador del dispositivo. Al final del inicio se pueden exportar e importar en un archivo JSON, con los riegos, las fotos, la ciudad y la temperatura de casa.
 
 ## Ponerla en marcha
 Son archivos estáticos: basta un servidor web (`python3 -m http.server`) o GitHub Pages. Con cada cambio, sube `VERSION` en `sw.js`.

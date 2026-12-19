@@ -10,7 +10,7 @@ async function abrirAlmacen() {
     almacen = { nube: true, leer: async () => (await db.collection("plantas").get()).docs.map(d => JSON.parse(JSON.stringify({ ...d.data(), id: d.id }))), poner: p => fila(p.id, () => db.doc("plantas/" + p.id).set(p)), quitar: id => fila(id, () => db.doc("plantas/" + id).delete()),
       ajustes: async () => { const s = await db.doc("ajustes/app").get(); return s.exists ? JSON.parse(JSON.stringify(s.data())) : {}; }, ponerAjustes: a => fila("ajustes", () => db.doc("ajustes/app").set(a)) }; }
   else { const l = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || []; } catch { return []; } }, g = x => localStorage.setItem(CLAVE, JSON.stringify(x));
-    almacen = { leer: async () => l(), poner: async p => g([...l().filter(x => x.id !== p.id), p]), quitar: async id => g(l().filter(x => x.id !== id)),
+    almacen = { leer: async () => l(), poner: async p => g([...l().filter(x => x.id !== p.id), p]), quitar: async id => g(l().filter(x => x.id !== id)), todo: async x => g(x),
       ajustes: async () => { try { return JSON.parse(localStorage.getItem("regadera-ajustes")) || {}; } catch { return {}; } }, ponerAjustes: async a => localStorage.setItem("regadera-ajustes", JSON.stringify(a)) }; }
 }
 /** Reduce la foto a 480 px y la guarda. Devuelve lo que se apunta en la planta. */

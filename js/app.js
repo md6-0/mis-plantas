@@ -28,7 +28,7 @@ function pintar() {
   $("#regar").hidden = !T.length; $("#regar").textContent = T.length === 1 ? `Regar ${T[0].p.nombre}` : `Regar las ${T.length}`;
   $("#ejemplo").hidden = !ejemplo; $("#ciudad").setAttribute("aria-label", `${aireFuera(w)} en ${TIEMPO.lugar.nombre}. Cambiar de ciudad`); if (enMes()) pintarMes();
   for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, grados(w.casa)]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = false; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join("") + `<button class="hueco" data-sitio="${f ? "f" : "d"}" aria-label="Añadir planta ${f ? "fuera" : "dentro"}">${svgHueco()}<b>Añadir</b></button>`; }
-  $("#dias").hidden = !S.length;
+  $("#dias").hidden = !S.length; $("#exportar").hidden = ejemplo || !S.length;
   $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
@@ -112,7 +112,7 @@ const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document
 
 (async () => {
   iniciarMes(); cargarTiempo(); await abrirAlmacen();
-  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
+  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } iniciarCopia(); pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
   if (await actualizarTiempo()) { if (ejemplo) PLANTAS = ejemplos(); pintar(); }
   if ("serviceWorker" in navigator && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
