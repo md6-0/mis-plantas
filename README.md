@@ -1,4 +1,4 @@
-# Regadera
+# Mis plantas
 
 https://md6-0.github.io/mis-plantas/
 
@@ -7,7 +7,7 @@ App para saber cuándo regar las plantas de casa. Cada planta aparece en una mac
 ## Cómo calcula el riego
 Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con una maceta de 17 cm. Es una estimación hecha a partir de varias fuentes ([docs/riego-especies.md](docs/riego-especies.md)), que se corrige con el uso. A partir de ahí (`js/riego.js`):
 
-- **Aire.** El gasto sigue el déficit de presión de vapor: sube con el calor y baja con la humedad. Un día de 20 °C y 50 % de humedad vale 1. Las de fuera usan la temperatura y la humedad medias de cada día. Las de dentro, la temperatura de casa, que se pone a mano, con una humedad fija del 50 %.
+- **Aire.** El gasto sigue el déficit de presión de vapor: sube con el calor y baja con la humedad. Un día de 20 °C y 50 % de humedad vale 1. Las de fuera usan la temperatura y la humedad medias de cada día. Las de dentro, la temperatura media de la casa, que se pone a mano, con una humedad fija del 50 %.
 - **Luz.** Con claridad pero sin sol directo, el gasto es el normal. Cada hora de sol directo suma un 8 % y a la sombra baja un 20 %.
 - **Último mes.** Una página con el agua de cada planta día a día. Se calcula con el mismo modelo a partir de los riegos apuntados.
 - **Maceta.** El agua que admite sale del diámetro y del alto. Los días que dura dependen del alto: una maceta baja se seca antes y se llena con menos lluvia. Si no se pone el alto, se supone igual que el diámetro. La de barro sin esmaltar gasta un 35 % más.
@@ -16,7 +16,7 @@ Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con un
 - **"Sigue húmeda" y "Está seca".** Aplazan o adelantan el riego y ajustan un 15 % el gasto de esa planta.
 
 ## Datos
-El tiempo sale de [Open-Meteo](https://open-meteo.com), sin clave. Sin conexión se usa lo último descargado y, si falta algún día, la media del mes en Alicante. Las plantas y las fotos se guardan en el navegador del dispositivo. Al final del inicio se pueden exportar e importar en un archivo JSON, con los riegos, las fotos, la ciudad y la temperatura de casa.
+El tiempo sale de [Open-Meteo](https://open-meteo.com), sin clave. Sin conexión se usa lo último descargado y, si falta algún día, la media del mes en Alicante. Las plantas se guardan en el navegador del dispositivo. Al final del inicio se pueden exportar e importar en un archivo JSON, con los riegos, la ciudad y la temperatura media de la casa.
 
 ## Ponerla en marcha
 Son archivos estáticos: basta un servidor web (`python3 -m http.server`) o GitHub Pages. Con cada cambio, sube `VERSION` en `sw.js`.

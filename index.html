@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Regadera</title>
-<meta name="claude:search" content="Aplicación para saber cuándo regar las plantas de casa. Enseña cada planta dibujada en una maceta de cristal con el agua que le queda, separadas en dentro y fuera, y calcula el próximo riego según la temperatura, la humedad, la lluvia y el tamaño de la maceta. Permite añadir plantas con foto y marcar los riegos.">
+<title>Mis plantas</title>
+<meta name="claude:search" content="Aplicación para saber cuándo regar las plantas de casa. Enseña cada planta dibujada en una maceta de cristal con el agua que le queda, separadas en dentro y fuera, y calcula el próximo riego según la temperatura, la humedad, la lluvia y el tamaño de la maceta. Permite añadir plantas y marcar los riegos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3bf45">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -12,20 +12,50 @@
 <body>
 <main id="inicio">
   <div class="ejemplo" id="ejemplo" hidden><span>Plantas de ejemplo</span><button class="enlace" id="limpiar">Empezar con las mías</button></div>
-  <header class="cab"><h1 id="titulo">Regadera</h1><p class="que" id="que"></p>
+  <header class="cab"><h1 id="titulo">Mis plantas</h1><p class="que" id="que"></p>
     <div class="acc"><button class="bot regar" id="regar" hidden></button></div></header>
   <div class="sitios-casa">
     <section class="sitio f" id="fuera" hidden><header><h2 style="font-size:inherit">Fuera</h2><button class="enlace temp" id="ciudad"></button></header><div class="balda"></div></section>
-    <section class="sitio d" id="dentro" hidden><header><h2 style="font-size:inherit">Dentro</h2><button class="enlace temp" id="casa" aria-label="Cambiar la temperatura de casa"></button></header><div class="balda"></div></section>
+    <section class="sitio d" id="dentro" hidden><header><h2 style="font-size:inherit">Dentro</h2><button class="enlace temp" id="casa" title="Cambiar la temperatura media de la casa"></button></header><div class="balda"></div></section>
   </div>
   <section class="dias" id="dias" hidden><header><h2>Próximos 7 días</h2><button class="enlace" id="ver-mes">Último mes</button></header><ol></ol></section>
-  <footer class="copia" id="copia" hidden><button class="enlace" id="exportar">Exportar plantas</button><button class="enlace" id="importar">Importar plantas</button><input type="file" id="archivo" accept=".json,application/json" hidden></footer>
+  <footer class="copia" id="copia"><button class="enlace" id="ver-ayuda">Instrucciones</button><button class="enlace" id="exportar">Exportar plantas</button><button class="enlace" id="importar">Importar plantas</button><input type="file" id="archivo" accept=".json,application/json" hidden></footer>
 </main>
 <main id="mes" hidden>
-  <header class="cab"><h1>Último mes</h1><button class="enlace" id="volver">Volver</button></header>
+  <header class="cab"><h1>Último mes</h1><button class="enlace volver">Volver</button></header>
   <div class="sitios-casa">
     <section class="sitio f" id="mes-f" hidden><header><h2 style="font-size:inherit">Fuera</h2></header><div class="lista-mes"></div></section>
     <section class="sitio d" id="mes-d" hidden><header><h2 style="font-size:inherit">Dentro</h2></header><div class="lista-mes"></div></section>
+  </div>
+</main>
+<main id="ayuda" hidden>
+  <header class="cab"><h1>Instrucciones</h1><button class="enlace volver">Volver</button></header>
+  <div class="sitios-casa">
+    <section class="sitio f"><header><h2>Cómo se usa</h2></header>
+      <h3>Añadir una planta</h3>
+      <p>Pulsa la maceta con el signo más, en Fuera o en Dentro. Elige qué planta es y pon la luz que recibe, las medidas de su maceta y el día que la regaste por última vez.</p>
+      <h3>Regar</h3>
+      <p>Arriba sale cuántas tocan hoy y el agua que necesitan. Cuando las riegues, pulsa el botón y se apuntan todas. Para apuntar solo una, pulsa su maceta y después Regar.</p>
+      <h3>Corregir el cálculo</h3>
+      <p>Mete un dedo en la tierra antes de regar. Si no coincide con lo que dice la app, pulsa la planta y elige Sigue húmeda o Está seca. El riego se mueve y la app recuerda que esa planta gasta menos o más agua.</p>
+      <h3>Ciudad y temperatura de la casa</h3>
+      <p>Pulsa la temperatura de Fuera para cambiar de ciudad. Pulsa la de Dentro para poner la temperatura media de tu casa.</p>
+      <div id="a-copia"><h3>Pasar las plantas a otro móvil</h3>
+      <p>Las plantas se guardan solo en este dispositivo. Para llevarlas a otro, pulsa Exportar plantas aquí e Importar plantas allí.</p></div>
+    </section>
+    <section class="sitio d"><header><h2>Cómo funciona</h2></header>
+      <h3>El agua de la maceta</h3>
+      <p>El azul es el agua que le queda. Según se seca, la planta se va venciendo.</p>
+      <div class="balda" id="a-agua"></div>
+      <h3>Las flechas</h3>
+      <p>Comparan el agua de hoy con la de ayer.</p>
+      <div class="balda" id="a-flechas"></div>
+      <h3>Cuándo toca regar</h3>
+      <p>Cada especie parte de unos días entre riegos, sacados de varias fuentes. El calor, el aire seco y el sol directo los acortan. También se seca antes una maceta baja o de barro.</p>
+      <p>Fuera se usa el tiempo de tu ciudad, que viene de Open-Meteo. Dentro, la temperatura media que hayas puesto.</p>
+      <h3>La lluvia</h3>
+      <p>Llena las macetas que tienen marcado Le cae la lluvia. Si a una le toca pero hoy va a llover bastante, la app espera.</p>
+    </section>
   </div>
 </main>
 <dialog id="v"></dialog>
@@ -38,6 +68,7 @@
 <script src="js/datos.js"></script>
 <script src="js/mes.js"></script>
 <script src="js/copia.js"></script>
+<script src="js/ayuda.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

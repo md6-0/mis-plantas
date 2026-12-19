@@ -2,11 +2,12 @@
 /* Copia de las plantas en un archivo JSON: exportar, e importar en este u otro dispositivo.
    Lo que llega de fuera se revisa campo a campo (leerCopia): solo pasan los datos conocidos y con valores posibles. */
 
+/* "regadera" es el nombre anterior de la app: se mantiene dentro del archivo y en el almacenamiento para no perder lo guardado. */
 const FECHA = /^\d{4}-\d\d-\d\d$/;
 /** Devuelve { plantas, ajustes, lugar, fecha } o lanza un Error con el motivo, escrito para quien la usa. */
 function leerCopia(texto, hoy, especies) {
-  let c; try { c = JSON.parse(texto); } catch { throw Error("El archivo no es una copia de Regadera o está dañado."); }
-  if (!c || c.app !== "regadera" || !Array.isArray(c.plantas)) throw Error("El archivo no es una copia de Regadera.");
+  let c; try { c = JSON.parse(texto); } catch { throw Error("El archivo no es una copia de Mis plantas o está dañado."); }
+  if (!c || c.app !== "regadera" || !Array.isArray(c.plantas)) throw Error("El archivo no es una copia de Mis plantas.");
   if (c.version > 1) throw Error("La copia es de una versión más nueva. Recarga la página y vuelve a importarla.");
   const num = (x, a, b, def) => typeof x === "number" && isFinite(x) ? Math.max(a, Math.min(b, x)) : def, dia = x => typeof x === "string" && FECHA.test(x) && x >= "2000-01-01" && x <= hoy && isoDe(new Date(x + "T12:00")) === x;
   const vistos = new Set(), plantas = [];
@@ -20,7 +21,6 @@ function leerCopia(texto, hoy, especies) {
     if (dia(p.medida) && p.medida >= p.regada) { q.medida = p.medida; q.mojada = num(p.mojada, 0, 1000, 0); }
     if (Array.isArray(p.riegos)) q.riegos = p.riegos.filter(dia).slice(0, 20);
     const ev = Array.isArray(p.eventos) ? p.eventos.filter(e => e && dia(e.d)).map(e => ({ d: e.d, n: num(e.n, 0, 1, 1), a: num(e.a, .4, 2.5, 1), m: num(e.m, 0, 1000, 0), riego: e.riego === true })).sort((x, y) => x.d.localeCompare(y.d)).slice(-60) : []; if (ev.length) q.eventos = ev;
-    if (typeof p.foto === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.foto)) q.foto = p.foto;
     plantas.push(q);
   }
   if (!plantas.length) throw Error("La copia no tiene ninguna planta.");
@@ -31,8 +31,8 @@ function leerCopia(texto, hoy, especies) {
 
 const cuantas = n => n === 1 ? "1 planta" : `${n} plantas`;
 function exportar() {
-  const { nombre, lat, lon } = TIEMPO.lugar, t = JSON.stringify({ app: "regadera", version: 1, fecha: hoy(), lugar: { nombre, lat, lon }, ajustes: AJUSTES, plantas: PLANTAS }, null, 1);
-  const u = URL.createObjectURL(new Blob([t], { type: "application/json" })), a = document.createElement("a"); a.href = u; a.download = `regadera-${hoy()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const { nombre, lat, lon } = TIEMPO.lugar, t = JSON.stringify({ app: "regadera", version: 1, fecha: hoy(), lugar: { nombre, lat, lon }, ajustes: AJUSTES, plantas: PLANTAS.map(({ foto, ...p }) => p) }, null, 1);
+  const u = URL.createObjectURL(new Blob([t], { type: "application/json" })), a = document.createElement("a"); a.href = u; a.download = `mis-plantas-${hoy()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 /** Cambia todo de una vez. Si no cabe o falla, lo que había no se toca. */
 async function ponerTodo(x) {
@@ -49,7 +49,7 @@ async function importar(archivo) {
   d.showModal(); $("#i-c").onclick = () => cerrar(d); $("#i-s").onclick = () => { cerrar(d); hacer(); };
 }
 function iniciarCopia() {
-  $("#copia").hidden = !!almacen.nube; $("#exportar").onclick = exportar;
+  $("#importar").hidden = $("#a-copia").hidden = !!almacen.nube; $("#exportar").onclick = exportar;
   const f = $("#archivo"); $("#importar").onclick = () => f.click(); f.onchange = async () => { const a = f.files[0]; if (a) await importar(a); f.value = ""; };
 }
 if (typeof module !== "undefined") module.exports = { leerCopia };

@@ -1,4 +1,4 @@
-/* Regadera. Dos sitios, dos colores: fuera, el ocre de la terraza; dentro, el malva de la pared. El azul es siempre agua.
+/* Mis plantas. Dos sitios, dos colores: fuera, el ocre de la terraza; dentro, el malva de la pared. El azul es siempre agua.
    Solo hay tema claro, también con el móvil en oscuro. */
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{--fuera:#f3bf45;--dentro:#cdbfe6;--suelo:#17382a;--tinta:#14251c;--balda-f:#b5701f;--balda-d:#6b5596;--agua:#1c58d9;--hoja:#fffdf8;--linea:#cfd6cf;--claro:#f3f1e4;--suave:#b9cdbd;--rojo:#a82a20;--barro:#a3461d;--verde:#12622e;--cristal:rgba(255,255,255,.62);--borde:rgba(20,37,28,.75);color-scheme:only light}
@@ -25,7 +25,7 @@ h1,h2,p{margin:0}
 .sitio header{display:flex;justify-content:space-between;align-items:baseline;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
 .temp{font-size:18px;font-weight:700;letter-spacing:0}button.temp{min-width:44px;text-align:right}
 .balda{display:flex;height:var(--fila);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--balda) transparent;margin:0 -16px;padding:0 10px;scroll-padding:0 10px;background:linear-gradient(transparent var(--alto),var(--balda) 0 calc(var(--alto) + 9px),transparent 0)}
-.balda>*{flex:0 0 118px;scroll-snap-align:start}.balda>.hueco{margin-left:auto}
+.balda>*{flex:0 0 118px;scroll-snap-align:start}
 .planta,.hueco{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border:0;background:none;padding:0 6px;cursor:pointer}
 .planta svg,.hueco svg{display:block;flex:none;width:calc(100% + 12px);height:var(--alto);margin:0 -6px 17px;overflow:visible;pointer-events:none}
 .planta b,.hueco b{display:block;font-size:17px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -37,7 +37,7 @@ h1,h2,p{margin:0}
 .gotas path{fill:none;stroke:var(--agua);stroke-width:3;stroke-linecap:round;animation:cae 1s linear infinite}
 @keyframes cae{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.vacia{fill:none;stroke:var(--tinta);stroke-width:3;stroke-dasharray:8 7;stroke-linejoin:round}.mas{fill:none;stroke:var(--tinta);stroke-width:5;stroke-linecap:round}
+.mas{fill:none;stroke:var(--tinta);stroke-width:5;stroke-linecap:round}
 .vacio{padding:10px 0 20px}
 
 /* Próximos días, sobre la tierra */
@@ -62,6 +62,11 @@ h1,h2,p{margin:0}
 .jar input{position:absolute;inset:-8px 0 0;width:100%;height:calc(100% + 8px);margin:0;opacity:0;cursor:crosshair;touch-action:pan-y}.jar:has(:focus-visible){outline:2px solid var(--tinta);outline-offset:0}
 .eje{grid-column:1/-1;border-top:9px solid var(--balda);margin:0 -16px;padding:4px 16px 0 106px;display:flex;justify-content:space-between;font-size:14px}
 
+/* Instrucciones */
+#ayuda{min-height:100dvh;background:var(--dentro)}#ayuda .sitio{padding-bottom:34px;--fila:252px}#ayuda .sitio.f{padding-top:6px}
+#ayuda h2{font-size:inherit}#ayuda h3{margin:22px 0 4px;font-size:20px;line-height:1.15;font-weight:800}#ayuda p{max-width:60ch}#ayuda p+p{margin-top:10px}#ayuda .balda{margin-top:6px}#ayuda .planta{cursor:default}#ayuda .planta:hover b{text-decoration:none}
+#ayuda .balda>*{flex:0 1 118px}
+
 /* Ventanas */
 dialog{width:min(560px,100vw);max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--hoja);color:var(--tinta);overflow:auto;overscroll-behavior:contain}
 #ok{width:min(380px,calc(100vw - 32px));margin:auto;border-radius:14px}.peligro{background:var(--rojo);border-color:var(--rojo);color:#fff}
@@ -73,11 +78,14 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
 .ficha .txt{padding:18px 18px 14px}.ficha h2,.cuerpo h2{font-size:28px;line-height:1.02;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
 .falta{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:14px 0 4px;color:var(--agua);font-variant-numeric:tabular-nums}
 .ficha dl{margin:10px 0 0;font-size:16px}.ficha dt{float:left;clear:left;margin-right:6px}.ficha dd{margin:0 0 2px;font-weight:700}
-.botones{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}.botones .bot{flex:1 1 auto}
+/* Los botones se quedan fijos abajo y lo demás se desliza por detrás */
+.botones{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--hoja)}.botones .bot{flex:1 1 auto;padding-inline:12px}.botones p.mal{flex:1 0 100%}
+@media (max-width:345px){#e .botones{gap:8px;padding-inline:12px}#e .botones .bot{padding-inline:6px;font-size:16px}}
+#e .botones{border-top:2px solid var(--tinta)}#e .cuerpo{padding-bottom:20px}#v:has(#e){scroll-padding-bottom:110px}
 .cuerpo{padding:20px 18px 4px;display:grid;gap:18px}
 .cuerpo label,.cuerpo fieldset{display:grid;gap:6px;border:0;margin:0;padding:0;font-weight:700}
 .cuerpo legend{padding:0;margin-bottom:6px}
-.cuerpo input:not([type=radio],[type=checkbox],[type=range],[type=file]){min-height:48px;width:100%;padding:8px 12px;border:2px solid var(--tinta);border-radius:8px;background:none;font-size:17px;font-weight:400}
+.cuerpo input:not([type=radio],[type=checkbox],[type=range]){min-height:48px;width:100%;padding:8px 12px;border:2px solid var(--tinta);border-radius:8px;background:none;font-size:17px;font-weight:400}
 .cuerpo input[type=range]{width:100%;height:44px;accent-color:var(--agua);margin:0}
 .elige{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:84px;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -18px;padding:4px 18px 10px}
 .elige svg{overflow:visible}h2[tabindex]{outline:0}
@@ -87,7 +95,6 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
 .op:has(:checked){box-shadow:inset 0 0 0 3px var(--tinta);font-weight:700!important}.sitios .op:has(:checked){background:var(--dentro)}.op:has(:focus-visible){outline:3px solid var(--agua)}
 .sitios{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sitios .op{align-content:center;min-height:52px;font-size:17px;border:2px solid var(--tinta)}.sitios .op.f:has(:checked){background:var(--fuera)}
 .material{display:grid;grid-template-columns:1fr 1fr;gap:10px}.material .op{grid-auto-flow:column;justify-content:center;align-items:center;gap:10px!important;font-size:17px;min-height:60px;padding:6px 8px;border:2px solid var(--tinta)}.material svg{width:44px;height:37px}
-.cuerpo .foto{position:relative;display:grid;place-items:center;border:2px solid var(--tinta)}.foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .marca{display:flex!important;align-items:center;gap:10px!important;min-height:44px;font-weight:400!important}.marca input{width:22px;height:22px;accent-color:var(--agua)}
 .lista{display:grid}.lista button{text-align:left;min-height:48px;border:0;border-top:1px solid var(--linea);background:none;padding:8px 0;cursor:pointer}
 .mal{color:var(--rojo);font-weight:700}.bot.mal{border-color:var(--rojo)}
@@ -95,6 +102,7 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
 #aviso .enlace{padding:0 10px;font-weight:700}
 
 @media (min-width:900px){
+  #ayuda .sitio{--fila:292px}#ayuda .sitio.f{padding-top:22px}
   .cab{padding:30px 36px 26px}.sitios-casa{display:grid;grid-template-columns:1fr 1fr}.sitio{padding:0 36px 30px;--fila:332px;--alto:230px}.sitio.f,.sitio.d{padding-top:22px}
   .eje{margin:0 -36px;padding:4px 36px 0 126px}
   .balda{margin:0 -36px;padding:0 28px;scroll-padding:0 28px}.balda>*{flex-basis:138px}

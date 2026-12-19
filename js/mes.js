@@ -10,7 +10,7 @@ function jardinera(s) {
   const linea = (l.length > 1 ? l : [{ ...l[0], d: masDias(h, -1), antes: null }, l[0]]).map(x => (x.antes != null && x.riego ? `L${X(x)} ${Y(x.antes)}` : "") + `L${X(x)} ${Y(x.n)}`).join("");
   let ult = -9; const marcas = l.map(x => { const t = x.riego ? "riego" : x.entra > 0 ? "lluvia" : ""; if (!t || X(x) - ult < 2) return ""; ult = X(x); return `<svg class="${t}" viewBox="0 0 20 20" style="left:${X(x) / ancho * 100}%" aria-hidden="true">${ICONO[t]}</svg>`; }).join("");
   return `<article class="mes-p" data-id="${esc(p.id)}"><h3>${esc(p.nombre)}</h3><output>${resumen(p, l)}</output>
-    ${svgPlanta({ ...p, id: p.id + "-m" }, s.n, p.foto)}
+    ${svgPlanta({ ...p, id: p.id + "-m" }, s.n)}
     <div class="caja">${k >= 12 ? `<p>Sin datos hasta el ${fecha(l[0].d, { day: "numeric", month: "short" })}</p>` : ""}<div class="jar${p.barro ? " barro" : ""}" style="left:${k / MES * 100}%">${marcas}<svg class="curva" viewBox="0 0 ${ancho} 100" preserveAspectRatio="none" aria-hidden="true"><path class="agua" d="M0 100${linea}V100Z"/></svg><i hidden></i><input type="range" min="0" max="${l.length - 1}" value="${l.length - 1}" aria-label="Agua de ${esc(p.nombre)} cada día" aria-valuetext="${esc(diaTxt(l.at(-1), h))}"></div></div>
     <div class="eje"><span>${fecha(masDias(h, -MES), { day: "numeric", month: "short" })}</span><span>${fecha(masDias(h, -MES / 2), { day: "numeric", month: "short" })}</span><span>Hoy</span></div></article>`;
 }
@@ -33,10 +33,11 @@ function iniciarMes() {
   z.addEventListener("pointermove", e => { const a = art(e); if (a && e.pointerType === "mouse") { const c = e.target.getBoundingClientRect(); senalar(a, Math.round((e.clientX - c.left) / c.width * e.target.max)); } });
   z.addEventListener("pointerout", e => { const a = art(e); if (a && e.pointerType === "mouse" && document.activeElement !== e.target) senalar(a); });
   $("#ver-mes").onclick = () => { desdeInicio = true; location.hash = "mes"; };
-  $("#volver").onclick = () => { if (desdeInicio) history.back(); else location.hash = ""; desdeInicio = false; };
+  $("#ver-ayuda").onclick = () => { desdeInicio = true; location.hash = "ayuda"; };
+  for (const b of document.querySelectorAll(".volver")) b.onclick = () => { if (desdeInicio) history.back(); else location.hash = ""; desdeInicio = false; };
   addEventListener("hashchange", ver); ver();
 }
 
-const enMes = () => location.hash === "#mes";
-function ver() { $("#inicio").hidden = enMes(); $("#mes").hidden = !enMes(); if (enMes()) pintarMes(); scrollTo(0, 0); }
+const enMes = () => location.hash === "#mes", enAyuda = () => location.hash === "#ayuda";
+function ver() { $("#inicio").hidden = enMes() || enAyuda(); $("#mes").hidden = !enMes(); $("#ayuda").hidden = !enAyuda(); if (enMes()) pintarMes(); if (enAyuda()) pintarAyuda(); scrollTo(0, 0); }
 let desdeInicio = false;

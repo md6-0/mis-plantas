@@ -60,13 +60,13 @@ function dibujoPlanta(e, id, nivel) {
 /** Contorno de una maceta de alto h (75 = tan alta como ancha) y ancho w (1 = normal), apoyada en la balda. */
 const maceta = (h, w, b = 34) => { const x = d => (80 + d * w).toFixed(1); return `M${x(-44)} ${(227 - h).toFixed(1)}H${x(44)}L${x(b)} 221Q${x(b - 1)} 227 ${x(b - 7)} 227H${x(7 - b)}Q${x(1 - b)} 227 ${x(-b)} 221Z`; };
 const MACETA = maceta(75, 1);
-/** SVG completo: foto o dibujo, y la maceta con el agua que queda. */
+/** SVG completo: la planta y la maceta con el agua que queda. */
 /** Maceta sola, para elegir el material. */
 const svgMaceta = barro => `<svg viewBox="26 143 108 90" aria-hidden="true"><path class="cristal" d="${MACETA}"/><path class="borde${barro ? " barro" : ""}" d="${MACETA}"/>${barro ? '<path class="labio" d="M33 148H127V156H33Z"/>' : '<path class="tierra" d="M37 153H123L121 163H39Z"/>'}</svg>`;
 /** La boca vista desde arriba, para elegir la forma. */
 const svgForma = rect => `<svg viewBox="0 0 108 90" aria-hidden="true">${rect ? '<rect class="borde cristal" x="8" y="24" width="92" height="42" rx="5"/>' : '<circle class="borde cristal" cx="54" cy="45" r="35"/>'}</svg>`;
 /** Hueco en la balda: una maceta vacía para añadir otra planta. */
-const svgHueco = () => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="vacia" d="${MACETA}"/><path class="mas" d="M80 174V206M64 190H96"/></svg>`;
+const svgHueco = f => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="hueco${f ? "f" : "d"}"><path d="${MACETA}"/></clipPath></defs><g clip-path="url(#hueco${f ? "f" : "d"})"><rect class="cristal" x="0" y="150" width="160" height="80"/><rect class="tierra" x="0" y="150" width="160" height="12"/></g><path class="borde" d="${MACETA}"/><path class="mas" d="M80 177V209M64 193H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
 function gotas(mm, dy = 0, w = 1) {
   const c = mm < 2 ? 9 : mm < 10 ? 16 : 26;
@@ -74,11 +74,11 @@ function gotas(mm, dy = 0, w = 1) {
 }
 /** Al lado de la maceta: sube en verde si ha ganado agua desde ayer y baja en rojo si la ha perdido; un igual, si no ha cambiado. */
 const flecha = (t, g, h = 75, w = 1) => t == null ? "" : `<path class="${t > 0 ? "gana" : t < 0 ? "pierde" : "igual"}" transform="translate(${(80 + 46 * g * w + 13).toFixed(1)} ${(226 - Math.max(18, h * g / 2)).toFixed(1)}) scale(1 ${t < 0 ? -1 : 1})" d="${t ? "M0-14L10 0H4V14H-4V0H-10Z" : "M-9-8H9V-2H-9ZM-9 3H9V9H-9Z"}"/>`;
-function svgPlanta(p, nivel, foto, { mm = 0, va = null } = {}) {
+function svgPlanta(p, nivel, { mm = 0, va = null } = {}) {
   const e = ESPECIES[p.especie] || ESPECIES.otra, id = "c" + p.id, al = p.alto || p.maceta, r = Math.max(.45, Math.min(2, al / p.maceta)), h = p.largo ? Math.max(32, Math.min(80, 114 * al / p.largo)) : 75 * Math.min(r, 1.2), w = p.largo ? Math.max(.6, Math.min(1.3, p.largo / al * h / 88)) : Math.min(1, 1.2 / r), dy = 75 - h, M = maceta(h, w, p.largo ? 42 : 34), g = (p.largo ? 1 : Math.max(0.82, Math.min(1.16, Math.pow(p.maceta / 17, 0.35)))) * 228 / (228 + Math.max(0, -dy)), tope = p.barro ? h - 4 : h, alto = tope * Math.max(nivel, 0);
-  return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${M}"/></clipPath>${foto ? `<clipPath id="f${p.id}"><path d="M22 152V74A58 58 0 0 1 138 74V152Z"/></clipPath>` : ""}</defs>
+  return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${M}"/></clipPath></defs>
     <g transform="translate(${80 * (1 - g)} ${228 * (1 - g)}) scale(${g})">
-    <g transform="translate(0 ${dy})">${foto ? `<image href="${esc(foto)}" x="22" y="16" width="116" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#f${p.id})"/>` : dibujoPlanta(e, p.id, nivel)}</g>
+    <g transform="translate(0 ${dy})">${dibujoPlanta(e, p.id, nivel)}</g>
     ${mm >= .1 ? gotas(mm, dy, w) : ""}
     <g clip-path="url(#${id})"><rect class="cristal" x="0" y="${225 - h}" width="160" height="${h + 5}"/><rect class="tierra" x="0" y="${225 - h}" width="160" height="12"/><rect class="agua" x="0" y="${227 - alto}" width="160" height="${h + 5}" data-alto="${alto}" data-tope="${tope}"/></g>
     <path class="borde${p.barro ? " barro" : ""}" d="${M}"/>${p.barro ? `<rect class="labio" x="${80 - 47 * w}" y="${223 - h}" width="${94 * w}" height="8"/>` : ""}</g>${flecha(va, g, h, w)}</svg>`;
