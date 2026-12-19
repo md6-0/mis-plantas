@@ -59,20 +59,21 @@ function ficha(pid) {
 
 /* Alta y edición */
 function editar(p, sitio) {
-  const nueva = !p, d = $("#v"); p = p ? { ...p } : { id: id(), nombre: "", especie: "poto", dias: ESPECIES.poto.dias, maceta: 17, regada: hoy(), nivel: 1, lluvia: true, fuera: sitio === "f" }; let foto = p.foto, propio = !nueva && p.nombre !== ESPECIES[p.especie].n;
+  const nueva = !p, d = $("#v"); p = p ? { ...p } : { id: id(), nombre: "", especie: "poto", dias: ESPECIES.poto.dias, maceta: 17, regada: hoy(), nivel: 1, lluvia: true, fuera: sitio === "f" }; let foto = p.foto, altoPropio = !!p.alto, propio = !nueva && p.nombre !== ESPECIES[p.especie].n;
   d.innerHTML = `<form id="e"><div class="cuerpo"><h2>${nueva ? `Nueva planta ${p.fuera ? "fuera" : "dentro"}` : esc(p.nombre)}</h2>
     <fieldset><legend>Qué planta es</legend><div class="elige">${Object.entries(ESPECIES).map(([k, e]) => `<label class="op"><input type="radio" name="especie" value="${k}"${k === p.especie ? " checked" : ""}>${svgPlanta({ id: "m" + k, especie: k, maceta: 17 }, .8)}${e.n}</label>`).join("")}</div></fieldset>
     <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${ESPECIES[p.especie].n}" autocomplete="off"></label>
     <fieldset id="e-w"><legend${nueva ? " hidden" : ""}>Dónde está</legend><div class="sitios"${nueva ? " hidden" : ""}><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
     <fieldset><legend>Luz</legend><label class="marca"><input type="checkbox" id="e-i"${p.luz !== false ? " checked" : ""}>Con luz, pero sin sol directo</label><label id="e-sl"><span>Sol directo, <output id="e-so"></output></span><input type="range" id="e-s" min="0" max="12" value="${p.sol || 0}"></label></fieldset>
     <label><span>Diámetro de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
+    <label><span>Alto de la maceta, <output id="e-ao">${altoDe(p)}</output> cm</span><input type="range" id="e-a" min="5" max="60" value="${altoDe(p)}"></label>
     <fieldset><legend>Material</legend><div class="material"><label class="op"><input type="radio" name="barro" value=""${p.barro ? "" : " checked"}>${svgMaceta(false)}Plástico</label><label class="op"><input type="radio" name="barro" value="1"${p.barro ? " checked" : ""}>${svgMaceta(true)}Barro</label></div></fieldset>
     <label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label>
     <div class="botones" style="padding:0"><label class="bot foto">${foto ? "Cambiar foto" : "Añadir foto"}<input type="file" id="e-f" accept="image/*"></label>${foto ? '<button type="button" class="bot" id="e-sf">Quitar foto</button>' : ""}</div><p class="mal" id="e-x" hidden></p></div>
     <div class="botones"><button class="bot regar">${nueva ? "Añadir" : "Guardar cambios"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar planta</button>'}</div></form>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = f.querySelector('[name=especie]:checked').parentElement; el.scrollLeft = m.offsetLeft - el.clientWidth / 2 + 42;
   const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
-  f.oninput = e => { if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; } if (e.target.id === "e-n") propio = !!e.target.value; $("#e-mo").value = $("#e-m").value; ll(); };
+  f.oninput = e => { if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; } if (e.target.id === "e-n") propio = !!e.target.value; if (e.target.id === "e-a") altoPropio = true; if (!altoPropio) $("#e-a").value = $("#e-m").value; $("#e-mo").value = $("#e-m").value; $("#e-ao").value = $("#e-a").value; ll(); };
   const mal = t => { $("#e-x").hidden = false; $("#e-x").textContent = t; };
   $("#e-f").onchange = async e => { try { if (e.target.files[0]) { foto = await guardarFoto(e.target.files[0]); e.target.parentElement.firstChild.data = "Foto añadida"; } } catch { mal("No se ha podido leer la foto. Prueba con un JPG o un PNG."); } };
   if ($("#e-sf")) $("#e-sf").onclick = e => { foto = null; e.target.remove(); };
@@ -81,7 +82,7 @@ function editar(p, sitio) {
   f.onsubmit = e => { e.preventDefault(); const especie = f.especie.value, dias = nueva || especie !== p.especie ? ESPECIES[especie].dias : p.dias, regada = $("#e-r").value;
     if (!regada || regada > hoy()) return mal("El último riego no puede ser posterior a hoy.");
     const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), barro: !!f.barro.value, fuera, lluvia: fuera && $("#e-l").checked, luz: $("#e-i").checked, sol: $("#e-i").checked ? 0 : Number($("#e-s").value) };
-    if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
+    if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); const al = Number($("#e-a").value); if (al !== q.maceta) q.alto = al; else delete q.alto; if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
     if (ejemplo && nueva) { ejemplo = false; PLANTAS = []; } cerrar(d); guardar(nueva || regada !== p.regada ? apuntar(nueva ? null : p, q) : q); };
 }
 

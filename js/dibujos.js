@@ -44,25 +44,27 @@ function dibujoPlanta(e, id, nivel) {
   return F[e.forma]();
 }
 
-const MACETA = "M36 152H124L114 221Q113 227 107 227H53Q47 227 46 221Z";
+/** Contorno de una maceta de alto h (75 = tan alta como ancha) y ancho w (1 = normal), apoyada en la balda. */
+const maceta = (h, w) => { const x = d => (80 + d * w).toFixed(1); return `M${x(-44)} ${(227 - h).toFixed(1)}H${x(44)}L${x(34)} 221Q${x(33)} 227 ${x(27)} 227H${x(-27)}Q${x(-33)} 227 ${x(-34)} 221Z`; };
+const MACETA = maceta(75, 1);
 /** SVG completo: foto o dibujo, y la maceta con el agua que queda. */
 /** Maceta sola, para elegir el material. */
 const svgMaceta = barro => `<svg viewBox="26 143 108 90" aria-hidden="true"><path class="cristal" d="${MACETA}"/><path class="borde${barro ? " barro" : ""}" d="${MACETA}"/>${barro ? '<path class="labio" d="M33 148H127V156H33Z"/>' : '<path class="tierra" d="M37 153H123L121 163H39Z"/>'}</svg>`;
 /** Hueco en la balda: una maceta vacía para añadir otra planta. */
 const svgHueco = () => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="vacia" d="${MACETA}"/><path class="mas" d="M80 174V206M64 190H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
-function gotas(mm) {
+function gotas(mm, dy = 0, w = 1) {
   const c = mm < 2 ? 9 : mm < 10 ? 16 : 26;
-  return `<g class="gotas">${Array.from({ length: c }, (_, i) => { const x = 4 + (i * 61.8 + 23) % 152, fin = x > 36 && x < 124 ? 146 : 216, y = (i * 97 + 31) % fin; return `<path d="M${x.toFixed(1)} ${y}v${mm < 2 ? 8 : 13}" style="--a:${-y - 20}px;--b:${fin - y - 8}px;animation-duration:${fin === 146 ? .8 : 1.15}s;animation-delay:-${(i * .37 % 1.15).toFixed(2)}s"/>`; }).join("")}</g>`;
+  return `<g class="gotas">${Array.from({ length: c }, (_, i) => { const x = 4 + (i * 61.8 + 23) % 152, dentro = Math.abs(x - 80) < 44 * w, fin = dentro ? 146 + dy : 216, y = (i * 97 + 31) % fin; return `<path d="M${x.toFixed(1)} ${y}v${mm < 2 ? 8 : 13}" style="--a:${-y - 20}px;--b:${fin - y - 8}px;animation-duration:${dentro ? .8 : 1.15}s;animation-delay:-${(i * .37 % 1.15).toFixed(2)}s"/>`; }).join("")}</g>`;
 }
 /** Al lado de la maceta: sube en verde si ha ganado agua desde ayer y baja en rojo si la ha perdido; un igual, si no ha cambiado. */
-const flecha = (t, g) => t == null ? "" : `<path class="${t > 0 ? "gana" : t < 0 ? "pierde" : "igual"}" transform="translate(${80 + 46 * g + 13} 188) scale(1 ${t < 0 ? -1 : 1})" d="${t ? "M0-14L10 0H4V14H-4V0H-10Z" : "M-9-8H9V-2H-9ZM-9 3H9V9H-9Z"}"/>`;
+const flecha = (t, g, h = 75, w = 1) => t == null ? "" : `<path class="${t > 0 ? "gana" : t < 0 ? "pierde" : "igual"}" transform="translate(${(80 + 46 * g * w + 13).toFixed(1)} ${(226 - Math.max(18, h * g / 2)).toFixed(1)}) scale(1 ${t < 0 ? -1 : 1})" d="${t ? "M0-14L10 0H4V14H-4V0H-10Z" : "M-9-8H9V-2H-9ZM-9 3H9V9H-9Z"}"/>`;
 function svgPlanta(p, nivel, foto, { mm = 0, va = null } = {}) {
-  const e = ESPECIES[p.especie] || ESPECIES.otra, id = "c" + p.id, g = Math.max(0.82, Math.min(1.16, Math.pow(p.maceta / 17, 0.35))), tope = p.barro ? 71 : 75, alto = tope * Math.max(nivel, 0);
-  return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${MACETA}"/></clipPath>${foto ? `<clipPath id="f${p.id}"><path d="M22 152V74A58 58 0 0 1 138 74V152Z"/></clipPath>` : ""}</defs>
+  const e = ESPECIES[p.especie] || ESPECIES.otra, id = "c" + p.id, r = Math.max(.45, Math.min(2, (p.alto || p.maceta) / p.maceta)), h = 75 * Math.min(r, 1.2), w = Math.min(1, 1.2 / r), dy = 75 - h, M = maceta(h, w), g = Math.max(0.82, Math.min(1.16, Math.pow(p.maceta / 17, 0.35))) * 228 / (228 + Math.max(0, -dy)), tope = p.barro ? h - 4 : h, alto = tope * Math.max(nivel, 0);
+  return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${M}"/></clipPath>${foto ? `<clipPath id="f${p.id}"><path d="M22 152V74A58 58 0 0 1 138 74V152Z"/></clipPath>` : ""}</defs>
     <g transform="translate(${80 * (1 - g)} ${228 * (1 - g)}) scale(${g})">
-    ${foto ? `<image href="${esc(foto)}" x="22" y="16" width="116" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#f${p.id})"/>` : dibujoPlanta(e, p.id, nivel)}
-    ${mm >= .1 ? gotas(mm) : ""}
-    <g clip-path="url(#${id})"><rect class="cristal" x="30" y="150" width="100" height="80"/><rect class="tierra" x="30" y="150" width="100" height="12"/><rect class="agua" x="30" y="${227 - alto}" width="100" height="80" data-alto="${alto}" data-tope="${tope}"/></g>
-    <path class="borde${p.barro ? " barro" : ""}" d="${MACETA}"/>${p.barro ? '<path class="labio" d="M33 148H127V156H33Z"/>' : ""}</g>${flecha(va, g)}</svg>`;
+    <g transform="translate(0 ${dy})">${foto ? `<image href="${esc(foto)}" x="22" y="16" width="116" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#f${p.id})"/>` : dibujoPlanta(e, p.id, nivel)}</g>
+    ${mm >= .1 ? gotas(mm, dy, w) : ""}
+    <g clip-path="url(#${id})"><rect class="cristal" x="30" y="${225 - h}" width="100" height="${h + 5}"/><rect class="tierra" x="30" y="${225 - h}" width="100" height="12"/><rect class="agua" x="30" y="${227 - alto}" width="100" height="${h + 5}" data-alto="${alto}" data-tope="${tope}"/></g>
+    <path class="borde${p.barro ? " barro" : ""}" d="${M}"/>${p.barro ? `<rect class="labio" x="${80 - 47 * w}" y="${223 - h}" width="${94 * w}" height="8"/>` : ""}</g>${flecha(va, g, h, w)}</svg>`;
 }

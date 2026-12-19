@@ -14,6 +14,7 @@ function leerCopia(texto, hoy, especies) {
     if (!p || typeof p !== "object" || !dia(p.regada)) continue;
     const especie = Object.hasOwn(especies, p.especie) ? p.especie : "otra", q = { especie, nombre: String(p.nombre || especies[especie].n).trim().slice(0, 30) || especies[especie].n, dias: num(p.dias, 1, 90, especies[especie].dias), maceta: Math.round(num(p.maceta, 6, 60, 17)), barro: p.barro === true, fuera: p.fuera === true, lluvia: p.fuera === true && p.lluvia === true, luz: p.luz !== false, sol: Math.round(num(p.sol, 0, 12, 0)), regada: p.regada, nivel: num(p.nivel, 0, 1, 1) };
     q.id = typeof p.id === "string" && /^[\w-]{1,40}$/.test(p.id) && !vistos.has(p.id) ? p.id : "i" + plantas.length + Math.random().toString(36).slice(2, 10); vistos.add(q.id);
+    if (typeof p.alto === "number") q.alto = Math.round(num(p.alto, 5, 60, q.maceta));
     if (p.ajuste != null) q.ajuste = num(p.ajuste, .4, 2.5, 1);
     if (dia(p.medida) && p.medida >= p.regada) { q.medida = p.medida; q.mojada = num(p.mojada, 0, 1000, 0); }
     if (Array.isArray(p.riegos)) q.riegos = p.riegos.filter(dia).slice(0, 20);
