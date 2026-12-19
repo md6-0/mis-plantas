@@ -1,8 +1,7 @@
-/* Regadera. Dos sitios, dos colores: fuera, el ocre de la terraza; dentro, el malva de la pared. El azul es siempre agua. */
+/* Regadera. Dos sitios, dos colores: fuera, el ocre de la terraza; dentro, el malva de la pared. El azul es siempre agua.
+   Solo hay tema claro, también con el móvil en oscuro. */
 @font-face{font-family:Gabarito;src:url(../fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
-:root{--fuera:#f3bf45;--dentro:#cdbfe6;--suelo:#17382a;--tinta:#14251c;--balda-f:#b5701f;--balda-d:#6b5596;--agua:#1c58d9;--hoja:#fffdf8;--linea:#cfd6cf;--claro:#f3f1e4;--suave:#b9cdbd;--rojo:#a82a20;--barro:#a3461d;--verde:#12622e;--cristal:rgba(255,255,255,.62);--borde:rgba(20,37,28,.75);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--barro:#e2895c;--verde:#7fe0a0;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}}
-:root[data-theme=dark]{--fuera:#5c420b;--dentro:#38294f;--suelo:#0d1f17;--tinta:#f5f2e6;--balda-f:#2e2004;--balda-d:#1c1230;--agua:#6d9dff;--hoja:#15211b;--linea:#3c4b42;--rojo:#ff9a8f;--barro:#e2895c;--verde:#7fe0a0;--cristal:rgba(255,255,255,.16);--borde:rgba(255,255,255,.7);color-scheme:dark}
+:root{--fuera:#f3bf45;--dentro:#cdbfe6;--suelo:#17382a;--tinta:#14251c;--balda-f:#b5701f;--balda-d:#6b5596;--agua:#1c58d9;--hoja:#fffdf8;--linea:#cfd6cf;--claro:#f3f1e4;--suave:#b9cdbd;--rojo:#a82a20;--barro:#a3461d;--verde:#12622e;--cristal:rgba(255,255,255,.62);--borde:rgba(20,37,28,.75);color-scheme:only light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--suelo);color:var(--tinta);font:17px/1.4 Gabarito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
@@ -10,7 +9,6 @@ h1,h2,p{margin:0}
 :focus-visible{outline:3px solid var(--agua);outline-offset:2px}
 .bot{min-height:48px;padding:10px 20px;border:2px solid var(--tinta);border-radius:8px;background:none;font-weight:700;cursor:pointer}
 .bot.regar{background:var(--agua);border-color:var(--agua);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bot.regar{color:#0b1630}}:root[data-theme=dark] .bot.regar{color:#0b1630}
 .enlace{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
 
 /* Cabecera: lo que hay que hacer hoy */
