@@ -42,7 +42,10 @@ h1,h2,p{margin:0}
 
 /* Próximos días, sobre la tierra */
 .dias{background:var(--suelo);color:var(--claro);padding:26px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.copia{background:var(--suelo);color:var(--claro);display:flex;flex-wrap:wrap;gap:8px 28px;padding:0 max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.dias[hidden]+.copia{padding-top:24px}
+/* Pie: una fila por opción, con su icono, como los días de arriba */
+.copia{background:var(--suelo);color:var(--claro);padding:0 max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.dias[hidden]+.copia{padding-top:24px}
+.copia button{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.2);background:none;font-size:18px;font-weight:700;text-align:left;cursor:pointer}.copia button:hover{text-decoration:underline;text-underline-offset:4px}
+.copia svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--fuera);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.copia :focus-visible{outline-color:var(--fuera)}
 .dias header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}.dias h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
 .dias ol{list-style:none;margin:0;padding:0}
 .dias li{display:grid;grid-template-columns:1fr auto 68px;gap:4px 12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.2);align-items:baseline}
@@ -101,7 +104,7 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
 .op{position:relative;scroll-snap-align:center;display:grid!important;justify-items:center;gap:2px!important;font-size:14px;line-height:1.1;font-weight:400!important;text-align:center;padding:6px 2px 11px;border-radius:8px;cursor:pointer}
 .op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.op svg{width:74px;height:104px}
 .op:has(:checked){box-shadow:inset 0 0 0 3px var(--tinta);font-weight:700!important}.sitios .op:has(:checked){background:var(--dentro)}.op:has(:focus-visible){outline:3px solid var(--agua)}
-.sitios{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sitios .op{align-content:center;min-height:52px;font-size:17px;border:2px solid var(--tinta)}.sitios .op.f:has(:checked){background:var(--fuera)}
+.sitios{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sitios .op{align-content:center;min-height:52px;font-size:17px;border:2px solid var(--tinta)}.sitios .op.f:has(:checked){background:var(--fuera)}.neutro .op:has(:checked){background:none}
 .material{display:grid;grid-template-columns:1fr 1fr;gap:10px}.material .op{grid-auto-flow:column;justify-content:center;align-items:center;gap:10px!important;font-size:17px;min-height:60px;padding:6px 8px;border:2px solid var(--tinta)}.material svg{width:44px;height:37px}
 .marca{display:flex!important;align-items:center;gap:10px!important;min-height:44px;font-weight:400!important}.marca input{width:22px;height:22px;accent-color:var(--agua)}
 .lista{display:grid}.lista button{text-align:left;min-height:48px;border:0;border-top:1px solid var(--linea);background:none;padding:8px 0;cursor:pointer}
@@ -114,5 +117,5 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
   .cab{padding:30px 36px 26px}.sitios-casa{display:grid;grid-template-columns:1fr 1fr}.sitio{padding:0 36px 30px;--fila:332px;--alto:230px}.sitio.f,.sitio.d{padding-top:22px}
   .eje{margin:0 -36px;padding:4px 36px 0 126px}
   .balda{margin:0 -36px;padding:0 28px;scroll-padding:0 28px}.balda>*{flex-basis:138px}
-  .dias{padding:32px 36px 48px}.copia{padding-left:36px;padding-right:36px}.dias ol{display:grid;grid-template-columns:repeat(7,1fr);gap:18px}.dias li{display:block;border-top:2px solid rgba(255,255,255,.4)}.dias li>*{display:block}.dias .mm{text-align:left}.dias .toca{margin-top:8px}}
+  .dias{padding:32px 36px 48px}.copia{padding-left:36px;padding-right:36px;display:flex;gap:18px}.copia button{flex:1 1 0;max-width:340px;border-top:2px solid rgba(255,255,255,.4)}.dias ol{display:grid;grid-template-columns:repeat(7,1fr);gap:18px}.dias li{display:block;border-top:2px solid rgba(255,255,255,.4)}.dias li>*{display:block}.dias .mm{text-align:left}.dias .toca{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

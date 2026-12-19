@@ -11,8 +11,8 @@ const diasEntre = (a, b) => Math.round((Date.parse(b + "T12:00Z") - Date.parse(a
 const sedAire = (t, h) => 0.6108 * Math.exp(17.27 * t / (t + 237.3)) * (1 - Math.min(h, 99) / 100);
 /** Gasto respecto a un día de 20 °C y 50 % de humedad, que vale 1. */
 const factorAire = (t, h) => Math.max(0.2, Math.min(3.5, sedAire(t, h) / sedAire(20, 50)));
-/** Luz: con claridad pero sin sol directo vale 1; cada hora de sol directo suma un 8 %; a la sombra gasta un 20 % menos. */
-const factorLuz = p => p.luz !== false ? 1 : p.sol > 0 ? 1 + 0.08 * p.sol : 0.8;
+/** Luz: indirecta vale 1; cada hora de luz directa suma un 8 %. */
+const factorLuz = p => p.luz === false && p.sol > 0 ? 1 + 0.08 * p.sol : 1;
 /** Alto de la maceta en cm. Si no se ha puesto, se supone tan alta como ancha. */
 const altoDe = p => p.alto || p.maceta;
 /** Una maceta honda tarda más en secarse. El ancho no cuenta aquí: con más boca hay más reserva, pero también más planta y más evaporación. */

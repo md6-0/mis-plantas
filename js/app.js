@@ -41,7 +41,8 @@ async function regar(l) {
   aviso(l.length === 1 ? `${l[0].nombre}, regada` : `${l.length} plantas regadas`, () => viejas.forEach(guardar)); await g;
 }
 
-const solTxt = h => h ? `${h} h al día` : "nada";
+/** Luz directa solo si se han puesto horas de sol */
+const directa = p => p.luz === false && p.sol > 0;
 
 /* Ficha */
 const cerrar = d => { d.close(); d.innerHTML = ""; };
@@ -53,7 +54,7 @@ function confirmar(titulo, texto, accion) {
 function ficha(pid) {
   const s = estado(PLANTAS.find(x => x.id === pid)), p = s.p, d = $("#v"), dias = diasEntre(p.regada, hoy());
   d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, s)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
-    <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : s.espera ? "no, hoy va a llover" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : `${grados(AJUSTES.casa)} de media`}</dd><dt>Sol directo</dt><dd>${p.luz !== false ? "no, solo luz" : solTxt(p.sol)}</dd></dl></div></div>
+    <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : s.espera ? "no, hoy va a llover" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : `${grados(AJUSTES.casa)} de media`}</dd>${directa(p) ? `<dt>Luz directa</dt><dd>${p.sol} h al día</dd>` : "<dt>Luz</dt><dd>indirecta</dd>"}</dl></div></div>
     <div class="botones"><button class="bot regar" id="f-r">Regar</button>${s.n < .5 ? '<button class="bot" id="f-h">Sigue húmeda</button>' : ""}${s.n <= .02 || dias <= 0 ? "" : '<button class="bot" id="f-s">Está seca</button>'}<button class="bot" id="f-e">Editar</button><button class="bot" id="f-c">Cerrar</button></div>`;
   d.showModal(); $("#f-c").onclick = () => cerrar(d); $("#f-r").onclick = () => { cerrar(d); regar([p]); }; $("#f-e").onclick = () => editar(p);
   /* Se ha secado antes de lo previsto: toca hoy y, desde ahora, la planta gasta un 15 % más */
@@ -69,7 +70,8 @@ function editar(p, sitio) {
     <fieldset><legend>Qué planta es</legend><input type="search" id="e-q" placeholder="Buscar" aria-label="Buscar planta" autocomplete="off"><div class="elige">${Object.entries(ESPECIES).map(([k, e]) => `<label class="op"><input type="radio" name="especie" value="${k}"${!nueva && k === p.especie ? " checked" : ""}>${svgPlanta({ id: "m" + k, especie: k, maceta: 17 }, .8)}${e.n}</label>`).join("")}</div></fieldset>
     <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${nueva ? "" : ESPECIES[p.especie].n}" autocomplete="off"></label>
     <fieldset id="e-w"><legend${nueva ? " hidden" : ""}>Dónde está</legend><div class="sitios"${nueva ? " hidden" : ""}><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
-    <fieldset><legend>Luz</legend><label class="marca"><input type="checkbox" id="e-i"${p.luz !== false ? " checked" : ""}>Con luz, pero sin sol directo</label><label id="e-sl"><span>Sol directo, <output id="e-so"></output></span><input type="range" id="e-s" min="0" max="12" value="${p.sol || 0}"></label></fieldset>
+    <fieldset><legend>Luz</legend><div class="sitios neutro"><label class="op"><input type="radio" name="luz" value="i"${directa(p) ? "" : " checked"}>Indirecta</label><label class="op"><input type="radio" name="luz" value="d"${directa(p) ? " checked" : ""}>Directa</label></div></fieldset>
+    <label id="e-sl"><span>Horas de luz directa, <output id="e-so"></output> al día</span><input type="range" id="e-s" min="1" max="12" value="${p.sol || 4}"></label>
     <fieldset><legend>Forma de la maceta</legend><div class="material"><label class="op"><input type="radio" name="forma" value=""${p.largo ? "" : " checked"}>${svgForma(false)}Redonda</label><label class="op"><input type="radio" name="forma" value="1"${p.largo ? " checked" : ""}>${svgForma(true)}Rectangular</label></div></fieldset>
     <label id="e-gl"><span>Largo de la maceta, <output id="e-go">${p.largo || 40}</output> cm</span><input type="range" id="e-g" min="10" max="100" value="${p.largo || 40}"></label>
     <label><span><span id="e-mt"></span> de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
@@ -78,7 +80,7 @@ function editar(p, sitio) {
     <label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label></div>
     <div class="botones"><p class="mal" id="e-x" role="alert" hidden></p><button class="bot regar">${nueva ? "Añadir" : "Guardar"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar</button>'}</div></form>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = el.querySelector(":checked"); if (m) el.scrollLeft = m.parentElement.offsetLeft - el.clientWidth / 2 + 42;
-  const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-gl").hidden = !f.forma.value; $("#e-go").value = $("#e-g").value; $("#e-mt").textContent = f.forma.value ? "Ancho" : "Diámetro"; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
+  const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = f.luz.value !== "d"; $("#e-gl").hidden = !f.forma.value; $("#e-go").value = $("#e-g").value; $("#e-mt").textContent = f.forma.value ? "Ancho" : "Diámetro"; $("#e-so").value = $("#e-s").value; }; ll();
   /* El buscador mira también los otros nombres. «Otra» se queda siempre a la vista. */
   const llano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   $("#e-q").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
@@ -88,7 +90,7 @@ function editar(p, sitio) {
   if (!nueva) $("#e-b").onclick = async () => { if (!await confirmar(`¿Eliminar ${p.nombre}?`, "Se borran también sus riegos.", "Eliminar")) return; cerrar(d); PLANTAS = PLANTAS.filter(x => x.id !== p.id); pintar(); if (!ejemplo) almacen.quitar(p.id).catch(() => aviso("No se ha podido eliminar")); aviso(`${p.nombre}, eliminada`, () => guardar(p)); };
   f.onsubmit = e => { e.preventDefault(); if (!f.especie.value) { d.scrollTop = 0; return mal("Elige qué planta es."); } const especie = f.especie.value, dias = nueva || especie !== p.especie ? ESPECIES[especie].dias : p.dias, regada = $("#e-r").value;
     if (!regada || regada > hoy()) return mal("El último riego no puede ser posterior a hoy.");
-    const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), barro: !!f.barro.value, fuera, lluvia: fuera && $("#e-l").checked, luz: $("#e-i").checked, sol: $("#e-i").checked ? 0 : Number($("#e-s").value) };
+    const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), barro: !!f.barro.value, fuera, lluvia: fuera && $("#e-l").checked, luz: f.luz.value !== "d", sol: f.luz.value === "d" ? Number($("#e-s").value) : 0 };
     if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); const al = Number($("#e-a").value); if (al !== q.maceta) q.alto = al; else delete q.alto; if (f.forma.value) q.largo = Number($("#e-g").value); else delete q.largo; if (especie !== p.especie) delete q.ajuste; delete q.foto;
     if (ejemplo && nueva) { ejemplo = false; PLANTAS = []; } cerrar(d); guardar(nueva || regada !== p.regada ? apuntar(nueva ? null : p, q) : q); };
 }
