@@ -66,6 +66,14 @@ h1,h2,p{margin:0}
 #ayuda{min-height:100dvh;background:var(--dentro)}#ayuda .sitio{padding-bottom:34px;--fila:252px}#ayuda .sitio.f{padding-top:6px}
 #ayuda h2{font-size:inherit}#ayuda h3{margin:22px 0 4px;font-size:20px;line-height:1.15;font-weight:800}#ayuda p{max-width:60ch}#ayuda p+p{margin-top:10px}#ayuda .balda{margin-top:6px}#ayuda .planta{cursor:default}#ayuda .planta:hover b{text-decoration:none}
 #ayuda .balda>*{flex:0 1 118px}
+#ayuda .sitio{font-size:19px;line-height:1.5}#ayuda .sitio header{font-size:30px}#ayuda h3{font-size:23px;margin:30px 0 6px}#ayuda .cab .que{max-width:30em;font-size:20px}
+#ayuda ol,#ayuda ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:14px;max-width:60ch}#ayuda p+ul,#ayuda ol+p,#ayuda ul+p{margin-top:14px}
+#ayuda ol{counter-reset:paso}#ayuda ol li{counter-increment:paso;position:relative;padding-left:46px}
+#ayuda ol li::before{content:counter(paso);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--tinta);color:var(--fondo);font-weight:800;display:grid;place-items:center;line-height:1}
+/* Los botones, dibujados como se ven en la app */
+#ayuda .t{display:inline-block;padding:1px 11px;border:2px solid var(--tinta);border-radius:7px;line-height:1.35;white-space:nowrap}#ayuda .t.azul{background:var(--agua);border-color:var(--agua);color:#fff}
+#ayuda .t.sub{padding:0;border:0;border-radius:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.dib-mas{display:block;width:74px;height:72px;overflow:hidden;margin-top:8px}.dib-mas svg{display:block;width:112px;height:160px;margin:-88px 0 0 -19px}
 
 /* Ventanas */
 dialog{width:min(560px,100vw);max-width:none;max-height:92dvh;margin:auto;padding:0;border:0;border-radius:14px;background:var(--hoja);color:var(--tinta);overflow:auto;overscroll-behavior:contain}

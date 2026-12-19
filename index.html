@@ -29,32 +29,58 @@
   </div>
 </main>
 <main id="ayuda" hidden>
-  <header class="cab"><h1>Instrucciones</h1><button class="enlace volver">Volver</button></header>
+  <header class="cab"><h1>Instrucciones</h1><button class="enlace volver">Volver</button>
+    <p class="que">Abre la app cuando quieras saber si toca regar. Arriba, en letra grande, te lo dice.</p></header>
   <div class="sitios-casa">
     <section class="sitio f"><header><h2>Cómo se usa</h2></header>
+      <h3>La primera vez</h3>
+      <p>Las plantas que salen al principio son un ejemplo. Para poner las tuyas, pulsa arriba <b class="t sub">Empezar con las mías</b>.</p>
       <h3>Añadir una planta</h3>
-      <p>Pulsa la maceta con el signo más, en Fuera o en Dentro. Elige qué planta es y pon la luz que recibe, las medidas de su maceta y el día que la regaste por última vez.</p>
+      <ol>
+        <li>Pulsa la maceta vacía que tiene un <b>+</b>. Hay una en Fuera, para las del patio o el balcón, y otra en Dentro, para las de casa.<span class="dib-mas" id="a-mas"></span></li>
+        <li>Busca tu planta entre los dibujos y púlsala. Si no está, elige la última, que se llama Otra.</li>
+        <li>Baja con el dedo y pon cuánto sol le da y cómo es su maceta. Si no tienes un metro a mano, a ojo vale.</li>
+        <li>Pon el día que la regaste por última vez.</li>
+        <li>Pulsa <b class="t azul">Añadir</b>.</li>
+      </ol>
       <h3>Regar</h3>
-      <p>Arriba sale cuántas tocan hoy y el agua que necesitan. Cuando las riegues, pulsa el botón y se apuntan todas. Para apuntar solo una, pulsa su maceta y después Regar.</p>
-      <h3>Corregir el cálculo</h3>
-      <p>Mete un dedo en la tierra antes de regar. Si no coincide con lo que dice la app, pulsa la planta y elige Sigue húmeda o Está seca. El riego se mueve y la app recuerda que esa planta gasta menos o más agua.</p>
-      <h3>Ciudad y temperatura de la casa</h3>
-      <p>Pulsa la temperatura de Fuera para cambiar de ciudad. Pulsa la de Dentro para poner la temperatura media de tu casa.</p>
-      <div id="a-copia"><h3>Pasar las plantas a otro móvil</h3>
-      <p>Las plantas se guardan solo en este dispositivo. Para llevarlas a otro, pulsa Exportar plantas aquí e Importar plantas allí.</p></div>
+      <ol>
+        <li>Mira arriba cuántas tocan hoy. Debajo de cada maceta pone el agua que le falta.</li>
+        <li>Toca la tierra con el dedo. Si está seca, riega.</li>
+        <li>Cuando termines, pulsa el botón azul de arriba, por ejemplo <b class="t azul">Regar las 3</b>. Así la app sabe que ya tienen agua.</li>
+      </ol>
+      <p>Si solo has regado una, pulsa su dibujo y después <b class="t azul">Regar</b>.</p>
+      <h3>Si la app no acierta</h3>
+      <p>Cada casa es distinta. Pulsa el dibujo de la planta y díselo:</p>
+      <ul>
+        <li><b class="t">Sigue húmeda</b> si dice que toca regar, pero la tierra aún está mojada.</li>
+        <li><b class="t">Está seca</b> si la tierra se ha secado antes de tiempo.</li>
+      </ul>
+      <p>La app lo recuerda y la próxima vez acierta más.</p>
+      <h3>Si te equivocas</h3>
+      <p>Al regar sale abajo <b class="t sub">Deshacer</b> durante unos segundos. Si ya no está, pulsa el dibujo de la planta, después <b class="t">Editar</b>, y cambia el día del último riego.</p>
+      <p>En <b class="t">Editar</b> también puedes cambiar el nombre o la maceta, y eliminar la planta.</p>
     </section>
-    <section class="sitio d"><header><h2>Cómo funciona</h2></header>
-      <h3>El agua de la maceta</h3>
-      <p>El azul es el agua que le queda. Según se seca, la planta se va venciendo.</p>
+    <section class="sitio d"><header><h2>Qué significa cada cosa</h2></header>
+      <h3>El azul es el agua</h3>
+      <p>Enseña cuánta agua le queda a la maceta. Cuando se acaba, la planta se pone mustia.</p>
       <div class="balda" id="a-agua"></div>
       <h3>Las flechas</h3>
-      <p>Comparan el agua de hoy con la de ayer.</p>
+      <p>Dicen si la maceta tiene más o menos agua que ayer.</p>
       <div class="balda" id="a-flechas"></div>
-      <h3>Cuándo toca regar</h3>
-      <p>Cada especie parte de unos días entre riegos, sacados de varias fuentes. El calor, el aire seco y el sol directo los acortan. También se seca antes una maceta baja o de barro.</p>
-      <p>Fuera se usa el tiempo de tu ciudad, que viene de Open-Meteo. Dentro, la temperatura media que hayas puesto.</p>
+      <h3>El tiempo que hace</h3>
+      <p>Con calor las plantas beben más, y con frío menos. Por eso la app mira el tiempo de tu ciudad. Para cambiarla, pulsa la temperatura que sale al lado de Fuera y escribe la tuya.</p>
+      <p>La de dentro de casa la pones tú. Pulsa los grados que salen al lado de Dentro.</p>
       <h3>La lluvia</h3>
-      <p>Llena las macetas que tienen marcado Le cae la lluvia. Si a una le toca pero hoy va a llover bastante, la app espera.</p>
+      <p>Si llueve, el agua se suma a las macetas que se mojan. Si una pone Espera lluvia, no la riegues: hoy va a llover.</p>
+      <div id="a-movil"><h3>Tenerla a mano en el móvil</h3>
+      <p>Puedes ponerla junto a tus otras aplicaciones:</p>
+      <ul>
+        <li>En un Android, pulsa los tres puntos del navegador y elige Añadir a pantalla de inicio.</li>
+        <li>En un iPhone, pulsa el botón de compartir, el cuadrado con una flecha, y elige Añadir a pantalla de inicio.</li>
+      </ul></div>
+      <div id="a-copia"><h3>Si cambias de móvil</h3>
+      <p>Las plantas se guardan solo en este móvil. Para llevártelas, pulsa Exportar plantas, al final de la página de inicio, y mándate el archivo. En el móvil nuevo, abre la app y pulsa Importar plantas.</p></div>
     </section>
   </div>
 </main>

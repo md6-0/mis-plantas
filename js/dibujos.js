@@ -113,7 +113,7 @@ const svgMaceta = barro => `<svg viewBox="26 143 108 90" aria-hidden="true"><pat
 /** La boca vista desde arriba, para elegir la forma. */
 const svgForma = rect => `<svg viewBox="0 0 108 90" aria-hidden="true">${rect ? '<rect class="borde cristal" x="8" y="24" width="92" height="42" rx="5"/>' : '<circle class="borde cristal" cx="54" cy="45" r="35"/>'}</svg>`;
 /** Hueco en la balda: una maceta vacía para añadir otra planta. */
-const svgHueco = f => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="hueco${f ? "f" : "d"}"><path d="${MACETA}"/></clipPath></defs><g clip-path="url(#hueco${f ? "f" : "d"})"><rect class="cristal" x="0" y="150" width="160" height="80"/><rect class="tierra" x="0" y="150" width="160" height="12"/></g><path class="borde" d="${MACETA}"/><path class="mas" d="M80 177V209M64 193H96"/></svg>`;
+const svgHueco = (f, k = f === "ay" ? "ay" : f ? "f" : "d") => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="hueco${k}"><path d="${MACETA}"/></clipPath></defs><g clip-path="url(#hueco${k})"><rect class="cristal" x="0" y="150" width="160" height="80"/><rect class="tierra" x="0" y="150" width="160" height="12"/></g><path class="borde" d="${MACETA}"/><path class="mas" d="M80 177V209M64 193H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
 function gotas(mm, dy = 0, w = 1) {
   const c = mm < 2 ? 9 : mm < 10 ? 16 : 26;
