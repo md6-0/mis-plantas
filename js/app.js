@@ -28,14 +28,8 @@ function pintar() {
   $("#regar").hidden = !T.length; $("#regar").textContent = T.length === 1 ? `Regar ${T[0].p.nombre}` : `Regar las ${T.length}`;
   $("#ejemplo").hidden = !ejemplo; $("#ciudad").setAttribute("aria-label", `${aireFuera(w)} en ${TIEMPO.lugar.nombre}. Cambiar de ciudad`); if (enMes()) pintarMes();
   for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, `${grados(w.casa)} de media`]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = false; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join("") + `<button class="hueco" data-sitio="${f ? "f" : "d"}" aria-label="Añadir planta ${f ? "fuera" : "dentro"}">${svgHueco(f)}<b>Añadir</b></button>`; }
-  difuminar(); $("#dias").hidden = !S.length; $("#exportar").hidden = ejemplo || !S.length || !!almacen.nube;
+  $("#dias").hidden = !S.length; $("#exportar").hidden = ejemplo || !S.length || !!almacen.nube;
   $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
-}
-/** Difumina las plantas que quedan cortadas en los lados de cada balda: solo una franja estrecha en el borde, sin tocar a las enteras. */
-function difuminar() {
-  for (const b of document.querySelectorAll(".fila .balda")) { const a = b.scrollLeft, z = a + b.clientWidth; let izq = 0, der = 0;
-    for (const x of b.children) { const l = x.offsetLeft - b.offsetLeft, r = l + x.offsetWidth; if (l < a - 1 && r > a) izq = Math.min(22, r - a); if (r > z + 1 && l < z) der = Math.min(22, z - l); }
-    b.style.setProperty("--izq", izq + "px"); b.style.setProperty("--der", der + "px"); }
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
 function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - r.dataset.tope * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
@@ -122,7 +116,6 @@ function ciudad() {
 document.addEventListener("click", e => { const b = e.target.closest(".planta[data-id]"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); });
 $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
 $("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
-for (const b of document.querySelectorAll(".fila .balda")) { b.addEventListener("scroll", difuminar, { passive: true }); new ResizeObserver(difuminar).observe(b); }
 $("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); };
 const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (ahora !== marca()) { ahora = marca(); pintar(); } if (Date.now() - (TIEMPO.hora || 0) > 36e5 && await actualizarTiempo()) pintar(); });
 
