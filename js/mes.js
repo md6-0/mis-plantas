@@ -34,10 +34,11 @@ function iniciarMes() {
   z.addEventListener("pointerout", e => { const a = art(e); if (a && e.pointerType === "mouse" && document.activeElement !== e.target) senalar(a); });
   $("#ver-mes").onclick = () => { desdeInicio = true; location.hash = "mes"; };
   $("#ver-ayuda").onclick = () => { desdeInicio = true; location.hash = "ayuda"; };
+  iniciarGuia();
   for (const b of document.querySelectorAll(".volver")) b.onclick = () => { if (desdeInicio) history.back(); else location.hash = ""; desdeInicio = false; };
   addEventListener("hashchange", ver); ver();
 }
 
-const enMes = () => location.hash === "#mes", enAyuda = () => location.hash === "#ayuda";
-function ver() { $("#inicio").hidden = enMes() || enAyuda(); $("#mes").hidden = !enMes(); $("#ayuda").hidden = !enAyuda(); if (enMes()) pintarMes(); if (enAyuda()) pintarAyuda(); scrollTo(0, 0); }
+const enMes = () => location.hash === "#mes", enAyuda = () => location.hash === "#ayuda", enGuia = () => location.hash === "#guia";
+function ver() { $("#inicio").hidden = enMes() || enAyuda() || enGuia(); $("#mes").hidden = !enMes(); $("#ayuda").hidden = !enAyuda(); if (enMes()) pintarMes(); if (enAyuda()) pintarAyuda(); $("#guia").hidden = !enGuia(); if (enGuia()) pintarGuia(); scrollTo(0, 0); }
 let desdeInicio = false;

@@ -10,6 +10,7 @@ Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con un
 - **Aire.** El gasto sigue el déficit de presión de vapor: sube con el calor y baja con la humedad. Un día de 20 °C y 50 % de humedad vale 1. Las de fuera usan la temperatura y la humedad medias de cada día. Las de dentro, la temperatura media de la casa, que se pone a mano, con una humedad fija del 50 %.
 - **Luz.** Con luz indirecta, el gasto es el normal. Cada hora de luz directa suma un 8 %.
 - **Último mes.** Una página con el agua de cada planta día a día. Se calcula con el mismo modelo a partir de los riegos apuntados.
+- **Guía botánica.** Riego, luz, frío y cuidados de cada especie ([docs/guia-botanica.md](docs/guia-botanica.md)).
 - **Maceta.** El agua que admite sale del diámetro y del alto. Los días que dura dependen del alto: una maceta baja se seca antes y se llena con menos lluvia. Si no se pone el alto, se supone igual que el diámetro. La de barro sin esmaltar gasta un 35 % más.
 - **Lluvia y flechas.** Si hoy ha llovido, caen gotas sobre las plantas que se mojan y su maceta sube con lo caído hasta esa hora. La flecha compara el agua con la de ayer. Si a una planta le toca pero la lluvia prevista para hoy va a llenar al menos la quinta parte de su maceta, espera.
 - **Lluvia.** Cuenta para las de fuera que tengan marcado "Le cae la lluvia".

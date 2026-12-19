@@ -82,7 +82,6 @@ function editar(p, sitio) {
   if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = el.querySelector(":checked"); if (m) el.scrollLeft = m.parentElement.offsetLeft - el.clientWidth / 2 + 42;
   const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = f.luz.value !== "d"; $("#e-gl").hidden = !f.forma.value; $("#e-go").value = $("#e-g").value; $("#e-mt").textContent = f.forma.value ? "Ancho" : "Diámetro"; $("#e-so").value = $("#e-s").value; }; ll();
   /* El buscador mira también los otros nombres. «Otra» se queda siempre a la vista. */
-  const llano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   $("#e-q").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
   f.oninput = e => { if (e.target.id === "e-q") { const t = llano(e.target.value.trim()); for (const o of f.querySelectorAll(".elige .op")) { const k = o.firstElementChild.value; o.hidden = k !== "otra" && !llano(ESPECIES[k].n + ", " + (ESPECIES[k].alias || "")).includes(t); } el.scrollLeft = 0; return; } if (e.target.name === "especie") { const s = ESPECIES[e.target.value]; $("#e-n").placeholder = s.n; if (!propio) $("#e-n").value = ""; } if (e.target.id === "e-n") propio = !!e.target.value; if (e.target.id === "e-a") altoPropio = true; if (!altoPropio) $("#e-a").value = $("#e-m").value; $("#e-mo").value = $("#e-m").value; $("#e-ao").value = $("#e-a").value; ll(); };
   const mal = t => { $("#e-x").hidden = false; $("#e-x").textContent = t; };
@@ -114,15 +113,15 @@ function ciudad() {
     } catch { if (l.isConnected) l.textContent = "No hay conexión con el servicio del tiempo."; } };
 }
 
-document.addEventListener("click", e => { const b = e.target.closest(".planta"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); });
+document.addEventListener("click", e => { const b = e.target.closest(".planta[data-id]"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); });
 $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
 $("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
 $("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); };
 const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document.addEventListener("visibilitychange", async () => { if (document.hidden) return; if (ahora !== marca()) { ahora = marca(); pintar(); } if (Date.now() - (TIEMPO.hora || 0) > 36e5 && await actualizarTiempo()) pintar(); });
 
 (async () => {
-  iniciarMes(); cargarTiempo(); await abrirAlmacen();
-  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl.map(alDia); AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } iniciarCopia(); pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
+  cargarTiempo(); await abrirAlmacen(); iniciarMes();   // las páginas, cuando ya se sabe dónde se guarda: se puede entrar por #ayuda o #guia
+  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl.map(alDia); AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } iniciarCopia(); pintar(); if (enGuia()) pintarGuia(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
   if (await actualizarTiempo()) { if (ejemplo) PLANTAS = ejemplos(); pintar(); }
   if ("serviceWorker" in navigator && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
