@@ -104,10 +104,11 @@ function riegoGuia(k) {
 }
 const llano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+const proximoGuia = s => s.toca ? "hoy" : s.espera ? "hoy no, va a llover" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { day: "numeric", month: "long" });
 function fichaGuia(k, mias) {
   const e = ESPECIES[k], [luz, frio, masc, txt] = GUIA[k], [v, i] = riegoGuia(k);
-  return `<details class="g-p" data-k="${k}"><summary><span class="g-d"></span><span><b>${e.n}</b><span>Verano, ${cada(v)}<br>Invierno, ${cada(i)}</span></span></summary>
-    <div class="g-t"><p>${txt}</p><dl>${mias.map(p => `<div><dt>${mias.length > 1 || p.nombre !== e.n ? esc(p.nombre) : "La tuya"}</dt><dd>ahora, ${cada(Math.max(1, Math.round(1 / gasto(p, tiempoDe(hoy())))))}</dd></div>`).join("")}<div><dt>Riega</dt><dd>${tierraGuia(e.dias)}</dd></div><div><dt>Luz</dt><dd>${LUZ_GUIA[luz]}</dd></div><div><dt>Frío</dt><dd>${frioGuia(frio)}</dd></div><div><dt>Perros y gatos</dt><dd${masc ? ' class="mal"' : ""}>${masc ? "tóxica si la muerden" : masc === 0 ? "no es tóxica" : "sin datos claros, mejor lejos de ellos"}</dd></div></dl></div></details>`;
+  return `<details class="g-p" data-k="${k}" data-n="${esc(mias.map(p => p.nombre).join(", "))}"><summary><span class="g-d"></span><span><b>${e.n}</b><span>Verano, ${cada(v)}<br>Invierno, ${cada(i)}</span></span></summary>
+    <div class="g-t"><p>${txt}</p><dl>${mias.map(p => `<div><dt>Próximo riego</dt><dd>${mias.length > 1 ? esc(p.nombre) + ", " : ""}${proximoGuia(estado(p))}</dd></div>`).join("")}<div><dt>Riega</dt><dd>${tierraGuia(e.dias)}</dd></div><div><dt>Luz</dt><dd>${LUZ_GUIA[luz]}</dd></div><div><dt>Frío</dt><dd>${frioGuia(frio)}</dd></div><div><dt>Perros y gatos</dt><dd${masc ? ' class="mal"' : ""}>${masc ? "tóxica si la muerden" : masc === 0 ? "no es tóxica" : "sin datos claros, mejor lejos de ellos"}</dd></div></dl></div></details>`;
 }
 let vistaGuia = null;
 function pintarGuia() {
@@ -120,7 +121,7 @@ function pintarGuia() {
 }
 function buscarGuia() {
   const t = llano($("#g-q").value.trim()); let n = 0;
-  for (const s of document.querySelectorAll("#guia .g-s")) { let m = 0; for (const d of s.querySelectorAll(".g-p")) { const e = ESPECIES[d.dataset.k]; d.hidden = !llano(`${e.n}, ${e.alias || ""}, ${d.querySelector("dt").textContent}`).includes(t); if (!d.hidden) m++; } s.hidden = !m; n += m; }
+  for (const s of document.querySelectorAll("#guia .g-s")) { let m = 0; for (const d of s.querySelectorAll(".g-p")) { const e = ESPECIES[d.dataset.k]; d.hidden = !llano(`${e.n}, ${e.alias || ""}, ${d.dataset.n}`).includes(t); if (!d.hidden) m++; } s.hidden = !m; n += m; }
   $("#g-no").hidden = !!n;
 }
 function iniciarGuia() { $("#g-q").oninput = buscarGuia; $("#g-q").onkeydown = e => { if (e.key === "Enter") e.target.blur(); }; $("#ver-guia").onclick = () => { desdeInicio = true; location.hash = "guia"; }; }
