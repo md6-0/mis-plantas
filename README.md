@@ -5,7 +5,7 @@ https://md6-0.github.io/mis-plantas/
 App para saber cuándo regar las plantas de casa. Cada planta aparece en una maceta de cristal con el agua que le queda, y se va venciendo según se seca.
 
 ## Cómo calcula el riego
-Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con una maceta de 17 cm. Es una estimación, que se corrige con el uso. A partir de ahí (`js/riego.js`):
+Cada especie parte de unos días entre riegos a 20 °C, 50 % de humedad y con una maceta de 17 cm. Es una estimación hecha a partir de varias fuentes ([docs/riego-especies.md](docs/riego-especies.md)), que se corrige con el uso. A partir de ahí (`js/riego.js`):
 
 - **Aire.** El gasto sigue el déficit de presión de vapor: sube con el calor y baja con la humedad. Un día de 20 °C y 50 % de humedad vale 1. Las de fuera usan la temperatura y la humedad medias de cada día. Las de dentro, la temperatura de casa, que se pone a mano, con una humedad fija del 50 %.
 - **Luz.** Con claridad pero sin sol directo, el gasto es el normal. Cada hora de sol directo suma un 8 % y a la sombra baja un 20 %.

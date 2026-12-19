@@ -19,8 +19,10 @@ const altoDe = p => p.alto || p.maceta;
 const factorMaceta = p => Math.pow(17 / altoDe(p), 0.7);
 /** El barro sin esmaltar es poroso y también se seca por las paredes: un 35 % más de gasto (estimación de partida). */
 const factorMaterial = p => p.barro ? 1.35 : 1;
-/** Agua que admite la maceta: la quinta parte de su volumen aproximado, en ml. */
-const capacidad = p => Math.max(10, Math.round(p.maceta * p.maceta * altoDe(p) * 0.13 / 10) * 10);
+/** Boca de la maceta en cm²: redonda (p.maceta es el diámetro) o rectangular (p.largo por p.maceta, que es el ancho). */
+const boca = p => p.largo ? p.largo * p.maceta : Math.PI / 4 * p.maceta * p.maceta;
+/** Agua que admite la maceta, en ml: algo más de la sexta parte de boca por alto (en una redonda, 0,13 × diámetro² × alto). */
+const capacidad = p => Math.max(10, Math.round(boca(p) * altoDe(p) * 0.13 / (Math.PI / 4) / 10) * 10);
 
 /** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda» y «Está seca». */
 function gasto(p, w) {
@@ -30,7 +32,7 @@ function gasto(p, w) {
 /** Parte de la maceta que llena la lluvia de un día (mm = litros por m²). Con menos de 2 mm apenas cala. */
 function lluvia(p, mm) {
   if (!p.fuera || !p.lluvia || !(mm >= 2)) return 0;
-  return mm * Math.PI * Math.pow(p.maceta / 200, 2) * 1000 / capacidad(p);
+  return mm * boca(p) / 10 / capacidad(p);
 }
 /** Día desde el que se cuenta: el último riego o, si es posterior, el día en que se miró la tierra. */
 const desde = p => p.medida || p.regada;

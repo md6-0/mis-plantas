@@ -15,6 +15,7 @@ function leerCopia(texto, hoy, especies) {
     const especie = Object.hasOwn(especies, p.especie) ? p.especie : "otra", q = { especie, nombre: String(p.nombre || especies[especie].n).trim().slice(0, 30) || especies[especie].n, dias: num(p.dias, 1, 90, especies[especie].dias), maceta: Math.round(num(p.maceta, 6, 60, 17)), barro: p.barro === true, fuera: p.fuera === true, lluvia: p.fuera === true && p.lluvia === true, luz: p.luz !== false, sol: Math.round(num(p.sol, 0, 12, 0)), regada: p.regada, nivel: num(p.nivel, 0, 1, 1) };
     q.id = typeof p.id === "string" && /^[\w-]{1,40}$/.test(p.id) && !vistos.has(p.id) ? p.id : "i" + plantas.length + Math.random().toString(36).slice(2, 10); vistos.add(q.id);
     if (typeof p.alto === "number") q.alto = Math.round(num(p.alto, 5, 60, q.maceta));
+    if (typeof p.largo === "number") q.largo = Math.round(num(p.largo, 10, 100, 40));
     if (p.ajuste != null) q.ajuste = num(p.ajuste, .4, 2.5, 1);
     if (dia(p.medida) && p.medida >= p.regada) { q.medida = p.medida; q.mojada = num(p.mojada, 0, 1000, 0); }
     if (Array.isArray(p.riegos)) q.riegos = p.riegos.filter(dia).slice(0, 20);
@@ -42,7 +43,7 @@ async function ponerTodo(x) {
 async function importar(archivo) {
   let c; try { c = leerCopia(await archivo.text(), hoy(), ESPECIES); } catch (e) { return aviso(e.message || "No se ha podido leer el archivo."); }
   const antes = { ejemplo, plantas: PLANTAS, ajustes: AJUSTES, tiempo: TIEMPO }, mismo = !c.lugar || c.lugar.lat === TIEMPO.lugar.lat && c.lugar.lon === TIEMPO.lugar.lon;
-  const hacer = async () => { try { await ponerTodo({ ejemplo: false, plantas: c.plantas, ajustes: { ...AJUSTES, ...c.ajustes }, tiempo: mismo ? TIEMPO : { lugar: c.lugar, dias: {}, fecha: null, red: null } }); aviso(`${cuantas(c.plantas.length)} de la copia`, () => ponerTodo(antes).catch(() => aviso("No se ha podido deshacer"))); } catch { aviso("No se ha podido guardar la copia. Tus plantas siguen como estaban."); } };
+  const hacer = async () => { try { await ponerTodo({ ejemplo: false, plantas: c.plantas.map(alDia), ajustes: { ...AJUSTES, ...c.ajustes }, tiempo: mismo ? TIEMPO : { lugar: c.lugar, dias: {}, fecha: null, red: null } }); aviso(`${cuantas(c.plantas.length)} de la copia`, () => ponerTodo(antes).catch(() => aviso("No se ha podido deshacer"))); } catch { aviso("No se ha podido guardar la copia. Tus plantas siguen como estaban."); } };
   if (ejemplo || !PLANTAS.length) return hacer();
   const d = $("#v"); d.innerHTML = `<div class="cuerpo"><h2>Importar copia${c.fecha ? ` del ${fecha(c.fecha, { day: "numeric", month: "long" })}` : ""}</h2><p>Trae ${cuantas(c.plantas.length)} y sustituye a ${PLANTAS.length === 1 ? "la que tienes" : `las ${PLANTAS.length} que tienes`}.</p></div><div class="botones"><button class="bot regar" id="i-s">Sustituir</button><button class="bot" id="i-c">Cancelar</button></div>`;
   d.showModal(); $("#i-c").onclick = () => cerrar(d); $("#i-s").onclick = () => { cerrar(d); hacer(); };

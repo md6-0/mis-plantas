@@ -45,6 +45,11 @@ const solTxt = h => h ? `${h} h al día` : "nada";
 
 /* Ficha */
 const cerrar = d => { d.close(); d.innerHTML = ""; };
+/** Pregunta en una ventana aparte, encima de la que haya. Responde true solo si se pulsa el botón de la acción. */
+function confirmar(titulo, texto, accion) {
+  return new Promise(ok => { const d = $("#ok"); let si = false; d.innerHTML = `<div class="cuerpo"><h2 id="ok-t">${esc(titulo)}</h2><p>${esc(texto)}</p></div><div class="botones"><button class="bot" id="ok-n">Cancelar</button><button class="bot peligro" id="ok-s">${esc(accion)}</button></div>`;
+    $("#ok-n").onclick = () => d.close(); $("#ok-s").onclick = () => { si = true; d.close(); }; d.onclose = () => { d.innerHTML = ""; ok(si); }; d.showModal(); });
+}
 function ficha(pid) {
   const s = estado(PLANTAS.find(x => x.id === pid)), p = s.p, d = $("#v"), dias = diasEntre(p.regada, hoy());
   d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, p.foto, s)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
@@ -65,14 +70,16 @@ function editar(p, sitio) {
     <label>Nombre<input id="e-n" maxlength="30" value="${esc(p.nombre)}" placeholder="${nueva ? "" : ESPECIES[p.especie].n}" autocomplete="off"></label>
     <fieldset id="e-w"><legend${nueva ? " hidden" : ""}>Dónde está</legend><div class="sitios"${nueva ? " hidden" : ""}><label class="op"><input type="radio" name="sitio" value="d"${p.fuera ? "" : " checked"}>Dentro</label><label class="op f"><input type="radio" name="sitio" value="f"${p.fuera ? " checked" : ""}>Fuera</label></div><label class="marca" id="e-lc"><input type="checkbox" id="e-l"${p.lluvia ? " checked" : ""}>Le cae la lluvia</label></fieldset>
     <fieldset><legend>Luz</legend><label class="marca"><input type="checkbox" id="e-i"${p.luz !== false ? " checked" : ""}>Con luz, pero sin sol directo</label><label id="e-sl"><span>Sol directo, <output id="e-so"></output></span><input type="range" id="e-s" min="0" max="12" value="${p.sol || 0}"></label></fieldset>
-    <label><span>Diámetro de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
+    <fieldset><legend>Forma de la maceta</legend><div class="material"><label class="op"><input type="radio" name="forma" value=""${p.largo ? "" : " checked"}>${svgForma(false)}Redonda</label><label class="op"><input type="radio" name="forma" value="1"${p.largo ? " checked" : ""}>${svgForma(true)}Rectangular</label></div></fieldset>
+    <label id="e-gl"><span>Largo de la maceta, <output id="e-go">${p.largo || 40}</output> cm</span><input type="range" id="e-g" min="10" max="100" value="${p.largo || 40}"></label>
+    <label><span><span id="e-mt"></span> de la maceta, <output id="e-mo">${p.maceta}</output> cm</span><input type="range" id="e-m" min="6" max="60" value="${p.maceta}"></label>
     <label><span>Alto de la maceta, <output id="e-ao">${altoDe(p)}</output> cm</span><input type="range" id="e-a" min="5" max="60" value="${altoDe(p)}"></label>
     <fieldset><legend>Material</legend><div class="material"><label class="op"><input type="radio" name="barro" value=""${p.barro ? "" : " checked"}>${svgMaceta(false)}Plástico</label><label class="op"><input type="radio" name="barro" value="1"${p.barro ? " checked" : ""}>${svgMaceta(true)}Barro</label></div></fieldset>
     <label>Último riego<input type="date" id="e-r" max="${hoy()}" value="${p.regada}"></label>
     <div class="botones" style="padding:0"><label class="bot foto">${foto ? "Cambiar foto" : "Añadir foto"}<input type="file" id="e-f" accept="image/*"></label>${foto ? '<button type="button" class="bot" id="e-sf">Quitar foto</button>' : ""}</div><p class="mal" id="e-x" hidden></p></div>
     <div class="botones"><button class="bot regar">${nueva ? "Añadir" : "Guardar cambios"}</button><button type="button" class="bot" id="e-c">Cancelar</button>${nueva ? "" : '<button type="button" class="bot mal" id="e-b">Eliminar planta</button>'}</div></form>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; const f = $("#e"), el = f.querySelector(".elige"), m = el.querySelector(":checked"); if (m) el.scrollLeft = m.parentElement.offsetLeft - el.clientWidth / 2 + 42;
-  const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
+  const ll = () => { $("#e-w").hidden = nueva && !p.fuera; $("#e-lc").hidden = f.sitio.value !== "f"; $("#e-sl").hidden = $("#e-i").checked; $("#e-gl").hidden = !f.forma.value; $("#e-go").value = $("#e-g").value; $("#e-mt").textContent = f.forma.value ? "Ancho" : "Diámetro"; $("#e-so").value = solTxt(Number($("#e-s").value)); }; ll();
   /* El buscador mira también los otros nombres. «Otra» se queda siempre a la vista. */
   const llano = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   $("#e-q").onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
@@ -81,11 +88,11 @@ function editar(p, sitio) {
   $("#e-f").onchange = async e => { try { if (e.target.files[0]) { foto = await guardarFoto(e.target.files[0]); e.target.parentElement.firstChild.data = "Foto añadida"; } } catch { mal("No se ha podido leer la foto. Prueba con un JPG o un PNG."); } };
   if ($("#e-sf")) $("#e-sf").onclick = e => { foto = null; e.target.remove(); };
   $("#e-c").onclick = () => cerrar(d);
-  if (!nueva) $("#e-b").onclick = e => { if (!e.target.dataset.si) { e.target.dataset.si = 1; e.target.textContent = "¿Eliminar?"; setTimeout(() => { if (e.target.isConnected) { delete e.target.dataset.si; e.target.textContent = "Eliminar planta"; } }, 4000); return; } cerrar(d); PLANTAS = PLANTAS.filter(x => x.id !== p.id); pintar(); if (!ejemplo) almacen.quitar(p.id).catch(() => aviso("No se ha podido eliminar")); aviso(`${p.nombre}, eliminada`, () => guardar(p)); };
+  if (!nueva) $("#e-b").onclick = async () => { if (!await confirmar(`¿Eliminar ${p.nombre}?`, "Se borran también sus riegos.", "Eliminar")) return; cerrar(d); PLANTAS = PLANTAS.filter(x => x.id !== p.id); pintar(); if (!ejemplo) almacen.quitar(p.id).catch(() => aviso("No se ha podido eliminar")); aviso(`${p.nombre}, eliminada`, () => guardar(p)); };
   f.onsubmit = e => { e.preventDefault(); if (!f.especie.value) return mal("Elige qué planta es."); const especie = f.especie.value, dias = nueva || especie !== p.especie ? ESPECIES[especie].dias : p.dias, regada = $("#e-r").value;
     if (!regada || regada > hoy()) return mal("El último riego no puede ser posterior a hoy.");
     const fuera = f.sitio.value === "f", q = { ...p, especie, nombre: $("#e-n").value.trim() || ESPECIES[especie].n, dias, maceta: Number($("#e-m").value), barro: !!f.barro.value, fuera, lluvia: fuera && $("#e-l").checked, luz: $("#e-i").checked, sol: $("#e-i").checked ? 0 : Number($("#e-s").value) };
-    if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); const al = Number($("#e-a").value); if (al !== q.maceta) q.alto = al; else delete q.alto; if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
+    if (regada !== p.regada) Object.assign(q, { regada, medida: null, mojada: null, nivel: 1 }); const al = Number($("#e-a").value); if (al !== q.maceta) q.alto = al; else delete q.alto; if (f.forma.value) q.largo = Number($("#e-g").value); else delete q.largo; if (especie !== p.especie) delete q.ajuste; if (foto) q.foto = foto; else delete q.foto;
     if (ejemplo && nueva) { ejemplo = false; PLANTAS = []; } cerrar(d); guardar(nueva || regada !== p.regada ? apuntar(nueva ? null : p, q) : q); };
 }
 
@@ -116,7 +123,7 @@ const marca = () => hoy() + new Date().getHours(); let ahora = marca(); document
 
 (async () => {
   iniciarMes(); cargarTiempo(); await abrirAlmacen();
-  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl; AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } iniciarCopia(); pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
+  try { const [pl, aj] = await Promise.all([almacen.leer(), almacen.ajustes()]); PLANTAS = pl.map(alDia); AJUSTES = { ...AJUSTES, ...aj }; if (!PLANTAS.length) { ejemplo = true; PLANTAS = ejemplos(); } iniciarCopia(); pintar(); } catch { $("#titulo").textContent = "No se han podido leer tus plantas"; $("#que").textContent = "Recarga la página para volver a intentarlo."; return; }
   if (await actualizarTiempo()) { if (ejemplo) PLANTAS = ejemplos(); pintar(); }
   if ("serviceWorker" in navigator && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
