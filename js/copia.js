@@ -17,6 +17,7 @@ function leerCopia(texto, hoy, especies) {
     q.id = typeof p.id === "string" && /^[\w-]{1,40}$/.test(p.id) && !vistos.has(p.id) ? p.id : "i" + plantas.length + Math.random().toString(36).slice(2, 10); vistos.add(q.id);
     if (typeof p.alto === "number") q.alto = Math.round(num(p.alto, 5, 60, q.maceta));
     if (typeof p.largo === "number") q.largo = Math.round(num(p.largo, 10, 100, 40));
+    if (q.fuera && [1, 2, 3].includes(p.suelo)) { q.suelo = p.suelo; q.juntas = Math.round(num(p.juntas, 1, 30, 1)); if (dia(p.nueva)) q.nueva = p.nueva; }
     if (p.ajuste != null) q.ajuste = num(p.ajuste, .4, 2.5, 1);
     if (dia(p.medida) && p.medida >= p.regada) { q.medida = p.medida; q.mojada = num(p.mojada, 0, 1000, 0); }
     if (Array.isArray(p.riegos)) q.riegos = p.riegos.filter(dia).slice(0, 20);

@@ -94,4 +94,4 @@ const ESPECIES = {
 };
 /** Días que tenían antes de la 1.14. Las plantas guardadas con ese valor pasan al nuevo. */
 const DIAS_ANTES = { aglaonema: 8, albahaca: 2, anturio: 6, areca: 6, buganvilla: 7, calathea: 5, ciclamen: 5, cinta: 6, dracena: 11, espatifilo: 5, ficus: 7, pascua: 5, geranio: 5, haworthia: 18, hiedra: 6, hierbabuena: 2, hortensia: 2, kentia: 8, limonero: 5, monstera: 8, naranjo: 5, oregano: 6, petunia: 2, pilea: 7, pimiento: 2, rosal: 4, sansevieria: 21, strelitzia: 8, tradescantia: 5, tronco: 12, zamioculca: 18 };
-const alDia = p => DIAS_ANTES[p.especie] === p.dias ? { ...p, dias: ESPECIES[p.especie].dias } : p;
+const alDia = p => { if (DIAS_ANTES[p.especie] === p.dias) p = { ...p, dias: ESPECIES[p.especie].dias }; if (p.nueva && caducada(p, isoDe(new Date()))) { p = { ...p }; delete p.nueva; } return p; };

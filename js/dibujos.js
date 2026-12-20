@@ -110,8 +110,17 @@ const MACETA = maceta(75, 1);
 /** SVG completo: la planta y la maceta con el agua que queda. */
 /** Maceta sola, para elegir el material. */
 const svgMaceta = barro => `<svg viewBox="26 143 108 90" aria-hidden="true"><path class="cristal" d="${MACETA}"/><path class="borde${barro ? " barro" : ""}" d="${MACETA}"/>${barro ? '<path class="labio" d="M33 148H127V156H33Z"/>' : '<path class="tierra" d="M37 153H123L121 163H39Z"/>'}</svg>`;
-/** La boca vista desde arriba, para elegir la forma. */
-const svgForma = rect => `<svg viewBox="0 0 108 90" aria-hidden="true">${rect ? '<rect class="borde cristal" x="8" y="24" width="92" height="42" rx="5"/>' : '<circle class="borde cristal" cx="54" cy="45" r="35"/>'}</svg>`;
+/* Dibujos pequeños para elegir dónde está plantada y cómo de alta es */
+const hojita = (x, y, a, k = 1) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${k.toFixed(2)})" d="M0 0C6-5 6-13 0-19C-6-13-6-5 0 0Z" fill="#2f7d4f"/>`, matita = (x, y, k = 1) => [-50, -24, 0, 24, 50].map(a => hojita(x, y, a, k)).join("");
+const svgForma = f => `<svg viewBox="0 0 80 58" aria-hidden="true">${f === "s" ? matita(40, 36, 1.15) + '<path class="t-s" d="M2 36H78V56H2Z"/>' : f ? matita(24, 32, .9) + matita(56, 32, .9) + '<path class="t-l" d="M8 32H72L69 54H11Z"/>' : matita(40, 28) + '<path class="t-l" d="M24 28H56L51 54H29Z"/>'}</svg>`;
+function svgAltura(n) { const top = [60, 42, 12][n], w = [13, 16, 15][n], x = [56, 57, 60][n]; let h = ""; for (let y = 78, i = 0; y > top + 12; y -= 9, i++) for (const a of [-75, -38, 0, 38, 75]) h += hojita(x + a / 75 * w * .45 * (1 - (78 - y) / 160), y, a + (i % 2 ? 9 : -9), w / 15); return `<svg viewBox="0 0 84 88" aria-hidden="true"><g class="t-p"><circle cx="16" cy="14" r="6"/><path d="M8 24Q16 19 24 24L23 50H20.5V82H17V54H15V82H11.5V50H9Z"/></g>${h}<path class="t-l" d="M2 82H82"/></svg>`; }
+/** En el suelo: una, dos o tres plantas sobre un trozo de tierra con el agua que guarda. Es más ancho que el dibujo para que dos seguidas se junten. */
+function svgSuelo(p, e, nivel, mm, va) {
+  const id = "c" + p.id, k = [.74, .92, 1.06][p.suelo - 1], N = Math.min(3, p.juntas || 1), z = k * [1, .74, .62][N - 1], alto = 64 * Math.max(nivel, 0);
+  const una = (x, i) => `<g transform="translate(${x - 80 * z} ${152 - 152 * z}) scale(${z})">${dibujoPlanta(e, p.id + i, nivel)}</g>`;
+  return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="M-9 152H169V228H-9Z"/></clipPath></defs>${[[80], [46, 114], [80, 34, 126]][N - 1].map(una).join("")}${mm >= .1 ? gotas(mm) : ""}
+    <g clip-path="url(#${id})"><rect class="terron" x="-9" y="152" width="178" height="76"/><rect class="agua" x="-9" y="${228 - alto}" width="178" height="80" data-alto="${alto}" data-tope="64"/><rect class="tierra" x="-9" y="152" width="178" height="12"/><rect class="cesped" x="-9" y="149" width="178" height="6"/></g>${flecha(va, 1, 76, .46).replace('class="', 'class="en-tierra ')}</svg>`;
+}
 /** Hueco en la balda: una maceta vacía para añadir otra planta. */
 const svgHueco = (f, k = f === "ay" ? "ay" : f ? "f" : "d") => `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="hueco${k}"><path d="${MACETA}"/></clipPath></defs><g clip-path="url(#hueco${k})"><rect class="cristal" x="0" y="150" width="160" height="80"/><rect class="tierra" x="0" y="150" width="160" height="12"/></g><path class="borde" d="${MACETA}"/><path class="mas" d="M80 177V209M64 193H96"/></svg>`;
 /** Gotas que caen sobre la planta: más cuanto más ha llovido. Las del centro acaban en la tierra y las de los lados, en la balda. */
@@ -122,6 +131,7 @@ function gotas(mm, dy = 0, w = 1) {
 /** Al lado de la maceta: sube en verde si ha ganado agua desde ayer y baja en rojo si la ha perdido; un igual, si no ha cambiado. */
 const flecha = (t, g, h = 75, w = 1) => t == null ? "" : `<path class="${t > 0 ? "gana" : t < 0 ? "pierde" : "igual"}" transform="translate(${(80 + 46 * g * w + 13).toFixed(1)} ${(226 - Math.max(18, h * g / 2)).toFixed(1)}) scale(1 ${t < 0 ? -1 : 1})" d="${t ? "M0-14L10 0H4V14H-4V0H-10Z" : "M-9-8H9V-2H-9ZM-9 3H9V9H-9Z"}"/>`;
 function svgPlanta(p, nivel, { mm = 0, va = null } = {}) {
+  if (p.suelo) return svgSuelo(p, ESPECIES[p.especie] || ESPECIES.otra, nivel, mm, va);
   const e = ESPECIES[p.especie] || ESPECIES.otra, id = "c" + p.id, al = p.alto || p.maceta, r = Math.max(.45, Math.min(2, al / p.maceta)), h = p.largo ? Math.max(32, Math.min(80, 114 * al / p.largo)) : 75 * Math.min(r, 1.2), w = p.largo ? Math.max(.6, Math.min(1.3, p.largo / al * h / 88)) : Math.min(1, 1.2 / r), dy = 75 - h, M = maceta(h, w, p.largo ? 42 : 34), g = (p.largo ? 1 : Math.max(0.82, Math.min(1.16, Math.pow(p.maceta / 17, 0.35)))) * 228 / (228 + Math.max(0, -dy)), tope = p.barro ? h - 4 : h, alto = tope * Math.max(nivel, 0);
   return `<svg viewBox="0 0 160 228" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><clipPath id="${id}"><path d="${M}"/></clipPath></defs>
     <g transform="translate(${80 * (1 - g)} ${228 * (1 - g)}) scale(${g})">

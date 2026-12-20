@@ -7,7 +7,7 @@ let TIEMPO = { lugar: LUGAR, dias: {}, fecha: null, red: null };
 
 function cargarTiempo() { try { const t = JSON.parse(localStorage.getItem("regadera-tiempo")); if (t && t.lugar && t.dias) TIEMPO = { ...TIEMPO, ...t, red: null }; } catch {}
   if (!TIEMPO.fecha && window.PREVISION_GUARDADA && TIEMPO.lugar.nombre === "Alicante") Object.assign(TIEMPO, window.PREVISION_GUARDADA); }
-const tiempoDe = iso => { const w = { t: MEDIAS[Number(iso.slice(5, 7)) - 1], h: HUMEDAD, mm: 0, ...TIEMPO.dias[iso], casa: AJUSTES.casa }; w.cae = iso === isoDe(new Date()) ? caida(w) : w.mm; return w; };
+const tiempoDe = iso => { const w = { t: MEDIAS[Number(iso.slice(5, 7)) - 1], h: HUMEDAD, mm: 0, ...TIEMPO.dias[iso], casa: AJUSTES.casa }; w.eto = etoDe(iso, TIEMPO.lugar.lat, w.t, w.min, w.max); w.cae = iso === isoDe(new Date()) ? caida(w) : w.mm; return w; };
 /** Lluvia de hoy hasta ahora. Cada hora trae lo caído en la anterior. */
 const caida = w => w.horas ? w.horas.slice(0, new Date().getHours() + 1).reduce((a, b) => a + b, 0) : w.mm;
 /** Lluvia que se dibuja hoy: la que ya ha caído o la que está cayendo en esta hora. */

@@ -13,19 +13,35 @@ const sedAire = (t, h) => 0.6108 * Math.exp(17.27 * t / (t + 237.3)) * (1 - Math
 const factorAire = (t, h) => Math.max(0.2, Math.min(3.5, sedAire(t, h) / sedAire(20, 50)));
 /** Luz: indirecta vale 1; cada hora de luz directa suma un 8 %. */
 const factorLuz = p => p.luz === false && p.sol > 0 ? 1 + 0.08 * p.sol : 1;
+/* Plantas en el suelo (p.suelo: 1 hasta la rodilla, 2 hasta la cintura, 3 más alta; p.juntas: cuántas iguales; p.nueva: día en que se dijo que llevaba menos de un año).
+   Se cuenta en mm de agua: cada día se gasta la evapotranspiración por un factor de la planta, y la reserva depende de la hondura de las raíces. Fuentes en docs/riego-suelo.md. */
+/** Evapotranspiración de referencia de un día en mm (Hargreaves): latitud, temperaturas y época del año. */
+function etoDe(iso, lat, t, min, max) {
+  const j = diasEntre(iso.slice(0, 4) + "-01-01", iso) + 1, f = Math.max(-60, Math.min(60, lat)) * Math.PI / 180, a = 2 * Math.PI * j / 365, dr = 1 + .033 * Math.cos(a), s = .409 * Math.sin(a - 1.39), ws = Math.acos(Math.max(-1, Math.min(1, -Math.tan(f) * Math.tan(s))));
+  const ra = 37.586 * dr * (ws * Math.sin(f) * Math.sin(s) + Math.cos(f) * Math.cos(s) * Math.sin(ws)) / 2.45;
+  return Math.max(.4, .0023 * ra * (t + 17.8) * Math.sqrt(Math.max(1, max == null ? 10 : max - min)));
+}
+/** Parte de esa evapotranspiración que gasta cada especie: secano 0,3; mucha agua y flor de temporada 0,8; huerta y cítricos 1; las demás, 0,5. */
+const SUELO = { seco: "adelfa agave aloe buganvilla cactus crasula echeveria gazania granado haworthia lantana laurel lavanda olivo oregano palmito patadeelefante romero salvia sansevieria tomillo yuca zamioculca".split(" "), mucha: "alegria azalea begonia camelia ciclamen coleo fresera gardenia helecho hibisco hierbabuena hortensia menta pensamiento petunia rosal".split(" "), huerta: "albahaca cilantro limonero naranjo perejil pimiento tomatera".split(" "), somera: "albahaca alegria begonia cebollino ciclamen cilantro coleo fresera hierbabuena menta pensamiento perejil petunia pimiento tomatera".split(" ") };
+const factorSuelo = p => SUELO.seco.includes(p.especie) ? .3 : SUELO.mucha.includes(p.especie) ? .8 : SUELO.huerta.includes(p.especie) ? 1 : .5;
+/** p.nueva caduca al año: la app la quita al abrirse. */
+const caducada = (p, hoy) => !!p.nueva && diasEntre(p.nueva, hoy) >= 365;
+/** Agua que guarda la tierra al alcance de las raíces, en mm: 60 por metro de hondura (25, 50 u 80 cm). Flores de temporada y huerta, siempre 25 cm. El primer año, la mitad: las raíces aún no se han extendido. */
+const reserva = p => 60 * (SUELO.somera.includes(p.especie) ? .25 : [.25, .5, .8][p.suelo - 1]) * (p.nueva ? .5 : 1);
 /** Alto de la maceta en cm. Si no se ha puesto, se supone tan alta como ancha. */
 const altoDe = p => p.alto || p.maceta;
 /** Una maceta honda tarda más en secarse. El ancho no cuenta aquí: con más boca hay más reserva, pero también más planta y más evaporación. */
 const factorMaceta = p => Math.pow(17 / altoDe(p), 0.7);
 /** El barro sin esmaltar es poroso y también se seca por las paredes: un 35 % más de gasto (estimación de partida). */
 const factorMaterial = p => p.barro ? 1.35 : 1;
-/** Boca de la maceta en cm²: redonda (p.maceta es el diámetro) o rectangular (p.largo por p.maceta, que es el ancho). */
-const boca = p => p.largo ? p.largo * p.maceta : Math.PI / 4 * p.maceta * p.maceta;
+/** Boca de la maceta en cm²: redonda (p.maceta es el diámetro) o rectangular (p.largo por p.maceta, que es el ancho). En el suelo, la tierra que hay que mojar: 0,15, 0,6 o 1,2 m² por planta, la mitad el primer año. */
+const boca = p => p.suelo ? [1500, 6000, 12000][p.suelo - 1] * (p.juntas || 1) * (p.nueva ? .5 : 1) : p.largo ? p.largo * p.maceta : Math.PI / 4 * p.maceta * p.maceta;
 /** Agua que admite la maceta, en ml: algo más de la sexta parte de boca por alto (en una redonda, 0,13 × diámetro² × alto). */
-const capacidad = p => Math.max(10, Math.round(boca(p) * altoDe(p) * 0.13 / (Math.PI / 4) / 10) * 10);
+const capacidad = p => p.suelo ? Math.round(reserva(p) * boca(p) / 1000) * 100 : Math.max(10, Math.round(boca(p) * altoDe(p) * 0.13 / (Math.PI / 4) / 10) * 10);
 
 /** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda» y «Está seca». */
 function gasto(p, w) {
+  if (p.suelo) return (w.eto || 3 * factorAire(w.t, w.h)) * (p.nueva ? Math.max(.5, factorSuelo(p)) : factorSuelo(p)) * (p.luz === false ? 1 : .7) * (p.ajuste || 1) / reserva(p);
   const aire = p.fuera ? factorAire(w.t, w.h) : factorAire(w.casa, 50);
   return aire * factorLuz(p) * factorMaceta(p) * factorMaterial(p) * (p.ajuste || 1) / p.dias;
 }
@@ -90,4 +106,4 @@ function serie(p, hoy, tiempo, dias) {
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, mlLluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { etoDe, reserva, caducada, sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, mlLluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };
