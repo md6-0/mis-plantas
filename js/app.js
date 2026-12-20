@@ -8,19 +8,21 @@ const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 const agua = ml => ml >= 1000 ? (ml / 1000).toFixed(1).replace(".0", "").replace(".", ",") + " l" : ml + " ml";
 const grados = t => Math.round(t) + "°", aireFuera = w => `${grados(w.t)} y ${Math.round(w.h)} % de humedad`;
 const lista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l.at(-1);
-const litros = mm => (mm < 10 ? Math.round(mm * 10) / 10 : Math.round(mm)).toString().replace(".", ",") + " mm";
+const litros = mm => (mm < 10 ? Math.round(mm * 10) / 10 : Math.round(mm)).toString().replace(".", ",") + "\u00a0mm";
 /** Mínima, máxima y lluvia. Un día sin previsión solo tiene la media del mes. */
-const tiempoHTML = w => w.min == null ? `<span class="g">${grados(w.t)} de media</span><span class="mm"></span>` : `<span class="g">${grados(w.min)} a ${grados(w.max)}</span><span class="mm${w.mm >= .05 ? " si" : ""}">${litros(w.mm)}</span>`;
+const tiempoHTML = (w, d) => w.min == null ? `<span class="g">${grados(w.t)} de media</span><span class="mm"></span>` : `<span class="g">${grados(w.min)} a ${grados(w.max)}</span>${w.mm >= .05 ? `<button class="mm si" data-lluvia="${d}" aria-label="${litros(w.mm)} de lluvia. Ver cuánta agua reciben tus plantas">${litros(w.mm)}</button>` : `<span class="mm">${litros(w.mm)}</span>`}`;
 /** "Hoy", "Mañana", "Mar 22" o "14 ene" */
 function cuando(iso) { const n = diasEntre(hoy(), iso); return n <= 0 ? "Hoy" : n === 1 ? "Mañana" : n < 7 ? mayus(fecha(iso, { weekday: "short" })) + " " + Number(iso.slice(8)) : fecha(iso, { day: "numeric", month: "short" }); }
 const estado = p => { const n = nivelHoy(p, hoy(), tiempoDe), d = proximoRiego(p, hoy(), tiempoDe); return { p, n, d, toca: d === hoy(), espera: n <= .02 && d !== hoy(), va: tendencia(p, hoy(), tiempoDe), mm: p.fuera && p.lluvia ? llueveHoy() : 0, ml: falta(p, n) }; };
+/** Lluvia que se espera hoy en esa maceta, en ml. Con menos de 2 mm no cala y no se dice. */
+const lluviaHoy = p => { const mm = tiempoDe(hoy()).mm; return mm >= 2 ? mlLluvia(p, mm) : 0; };
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* Ejemplos: solo en memoria, no se guardan */
 function ejemplos() { const h = hoy(), m = (n, especie, dias, maceta, x) => ({ id: "ej" + especie, nombre: n, especie, dias: ESPECIES[especie].dias, maceta, regada: masDias(h, -dias), nivel: 1, ...x }), pasado = p => { const c = Math.max(2, Math.round(1 / gasto(p, tiempoDe(p.regada)))); return { ...p, riegos: Array.from({ length: Math.floor(50 / c) }, (_, i) => masDias(p.regada, -c * (i + 1))) }; };
   return [m("Limonero", "limonero", 6, 30, { fuera: true, lluvia: true }), m("Albahaca", "albahaca", 3, 14, { fuera: true }), m("Geranio", "geranio", 3, 18, { fuera: true, lluvia: true }), m("Lavanda", "lavanda", 8, 20, { fuera: true, lluvia: true }), m("Monstera", "monstera", 5, 24), m("Poto", "poto", 8, 15), m("Helecho", "helecho", 2, 17), m("Orquídea", "orquidea", 3, 12), m("Sansevieria", "sansevieria", 9, 17), m("Cactus", "cactus", 22, 10)].map(pasado); }
 
-function plantaHTML(s) { return `<button class="planta${s.toca ? " hoy" : ""}" data-id="${esc(s.p.id)}">${svgPlanta(s.p, s.n, s)}<b>${esc(s.p.nombre)}</b><span><i style="font-style:normal">${s.espera ? "Espera lluvia" : cuando(s.d)}</i><br>${s.ml ? "Faltan " + agua(s.ml) : "Llena"}<em class="oculto">, ${s.va > 0 ? "gana agua desde ayer" : s.va < 0 ? "pierde agua desde ayer" : "igual que ayer"}</em></span></button>`; }
+function plantaHTML(s) { return `<button class="planta${s.toca ? " hoy" : ""}" data-id="${esc(s.p.id)}">${svgPlanta(s.p, s.n, s)}<b>${esc(s.p.nombre)}</b><span><i style="font-style:normal">${s.espera ? "Espera lluvia" : cuando(s.d)}</i><br>${s.ml ? "Faltan " + agua(s.ml) : "Llena"}${lluviaHoy(s.p) ? `<br><i class="llu">Lluvia +${agua(lluviaHoy(s.p))}</i>` : ""}<em class="oculto">, ${s.va > 0 ? "gana agua desde ayer" : s.va < 0 ? "pierde agua desde ayer" : "igual que ayer"}</em></span></button>`; }
 function pintar() {
   const S = PLANTAS.map(estado).sort((a, b) => a.d.localeCompare(b.d) || a.n - b.n), T = S.filter(s => s.toca), h = hoy(), w = tiempoDe(h), sig = S[0], P = S.filter(s => s.d === sig.d);
   $("#titulo").textContent = !S.length ? "Aún no hay plantas" : T.length ? (T.length === 1 ? "Hoy toca regar una" : `Hoy toca regar ${T.length}`) : "Hoy no toca regar";
@@ -29,7 +31,7 @@ function pintar() {
   $("#ejemplo").hidden = !ejemplo; $("#ciudad").setAttribute("aria-label", `${aireFuera(w)} en ${TIEMPO.lugar.nombre}. Cambiar de ciudad`); if (enMes()) pintarMes();
   for (const [sel, f, t] of [["#fuera", true, aireFuera(w)], ["#dentro", false, `${grados(w.casa)} de media`]]) { const l = S.filter(s => !!s.p.fuera === f), z = $(sel); z.hidden = false; z.querySelector(".temp").textContent = t; z.querySelector(".balda").innerHTML = l.map(plantaHTML).join("") + `<button class="hueco" data-sitio="${f ? "f" : "d"}" aria-label="Añadir planta ${f ? "fuera" : "dentro"}">${svgHueco(f)}<b>Añadir</b></button>`; }
   $("#dias").hidden = !S.length; $("#exportar").hidden = ejemplo || !S.length || !!almacen.nube;
-  $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d))}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
+  $("#dias ol").innerHTML = Array.from({ length: 7 }, (_, i) => { const d = masDias(h, i), l = S.filter(s => s.d === d); return `<li><b>${i ? mayus(fecha(d, { weekday: "long" })) + " " + Number(d.slice(8)) : "Hoy"}</b>${tiempoHTML(tiempoDe(d), d)}${l.length ? `<span class="toca">Regar ${esc(lista(l.map(s => s.p.nombre)))}</span>` : ""}</li>`; }).join("");
 }
 /** El agua sube desde el nivel anterior: enseña qué ha cambiado. */
 function subirAgua(antes) { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (const [k, n] of antes) { const r = document.querySelector(`.planta[data-id="${CSS.escape(k)}"] .agua`); if (r) r.animate([{ transform: `translateY(${Number(r.dataset.alto) - r.dataset.tope * n}px)` }, { transform: "none" }], { duration: 900, easing: "cubic-bezier(.3,.7,.2,1)" }); } }
@@ -44,6 +46,14 @@ async function regar(l) {
 /** Luz directa solo si se han puesto horas de sol */
 const directa = p => p.luz === false && p.sol > 0;
 
+/* Lluvia de un día de la previsión: lo que recibe cada planta */
+function verLluvia(iso) {
+  const d = $("#v"), mm = tiempoDe(iso).mm, l = PLANTAS.filter(p => p.fuera && p.lluvia).map(p => [p.nombre, mlLluvia(p, mm)]).sort((a, b) => b[1] - a[1]), media = l.reduce((a, x) => a + x[1], 0) / l.length, r = media < 100 ? 5 : 10, cuanta = agua(Math.round(media / r) * r);
+  const txt = !l.length ? "Ninguna de tus plantas recibe lluvia. Si alguna se moja, pulsa su dibujo, después Editar, y marca Le cae la lluvia." : mm < 2 ? "Es muy poca: apenas moja la tierra, así que la app no la cuenta como riego." : l.length === 1 ? `${l[0][0]} recibirá unos ${cuanta}.` : `Las plantas a las que les cae la lluvia recibirán de media unos ${cuanta} cada una.`;
+  d.innerHTML = `<div class="cuerpo"><h2 tabindex="-1" autofocus>Lluvia ${iso === hoy() ? "de hoy" : "del " + fecha(iso, { weekday: "long", day: "numeric" })}, ${litros(mm)}</h2><p>${esc(txt)}</p>${l.length > 1 && mm >= 2 ? `<dl class="reparto">${l.map(([n, ml]) => `<div><dt>${esc(n)}</dt><dd>+${agua(ml)}</dd></div>`).join("")}</dl>` : ""}</div><div class="botones"><button class="bot" id="l-c">Cerrar</button></div>`;
+  d.showModal(); $("#l-c").onclick = () => cerrar(d);
+}
+
 /* Ficha */
 const cerrar = d => { d.close(); d.innerHTML = ""; };
 /** Pregunta en una ventana aparte, encima de la que haya. Responde true solo si se pulsa el botón de la acción. */
@@ -54,7 +64,7 @@ function confirmar(titulo, texto, accion) {
 function ficha(pid) {
   const s = estado(PLANTAS.find(x => x.id === pid)), p = s.p, d = $("#v"), dias = diasEntre(p.regada, hoy());
   d.innerHTML = `<div class="ficha${p.fuera ? " f" : ""}"><div class="dib">${svgPlanta({ ...p, id: p.id + "-g" }, s.n, s)}</div><div class="txt"><h2>${esc(p.nombre)}</h2><p class="falta">${s.ml ? agua(s.ml) : "Llena"}</p>${s.ml ? "<p>para llenar la maceta</p>" : ""}
-    <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : s.espera ? "no, hoy va a llover" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : `${grados(AJUSTES.casa)} de media`}</dd>${directa(p) ? `<dt>Luz directa</dt><dd>${p.sol} h al día</dd>` : "<dt>Luz</dt><dd>indirecta</dd>"}</dl></div></div>
+    <dl><dt>Toca</dt><dd>${s.toca ? "hoy" : s.espera ? "no, hoy va a llover" : diasEntre(hoy(), s.d) === 1 ? "mañana" : "el " + fecha(s.d, { weekday: "long", day: "numeric", month: "long" })}</dd><dt>Último riego</dt><dd>${dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`}</dd><dt>${p.fuera ? "Fuera" : "Dentro"}</dt><dd>${p.fuera ? aireFuera(tiempoDe(hoy())) : `${grados(AJUSTES.casa)} de media`}</dd>${lluviaHoy(p) ? `<dt>Lluvia de hoy</dt><dd>+${agua(lluviaHoy(p))}</dd>` : ""}${directa(p) ? `<dt>Luz directa</dt><dd>${p.sol} h al día</dd>` : "<dt>Luz</dt><dd>indirecta</dd>"}</dl></div></div>
     <div class="botones"><button class="bot regar" id="f-r">Regar</button>${s.n < .5 ? '<button class="bot" id="f-h">Sigue húmeda</button>' : ""}${s.n <= .02 || dias <= 0 ? "" : '<button class="bot" id="f-s">Está seca</button>'}<button class="bot" id="f-e">Editar</button><button class="bot" id="f-c">Cerrar</button></div>`;
   d.showModal(); $("#f-c").onclick = () => cerrar(d); $("#f-r").onclick = () => { cerrar(d); regar([p]); }; $("#f-e").onclick = () => editar(p);
   /* Se ha secado antes de lo previsto: toca hoy y, desde ahora, la planta gasta un 15 % más */
@@ -113,7 +123,7 @@ function ciudad() {
     } catch { if (l.isConnected) l.textContent = "No hay conexión con el servicio del tiempo."; } };
 }
 
-document.addEventListener("click", e => { const b = e.target.closest(".planta[data-id]"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); });
+document.addEventListener("click", e => { const b = e.target.closest(".planta[data-id]"); if (b) ficha(b.dataset.id); const x = e.target.closest(".hueco"); if (x) editar(null, x.dataset.sitio); const l = e.target.closest("[data-lluvia]"); if (l) verLluvia(l.dataset.lluvia); });
 $("#ciudad").onclick = ciudad; $("#casa").onclick = casa; $("#v").addEventListener("click", e => { if (e.target === $("#v")) cerrar($("#v")); });
 $("#regar").onclick = () => regar(PLANTAS.map(estado).filter(s => s.toca).map(s => s.p));
 $("#limpiar").onclick = () => { ejemplo = false; PLANTAS = []; pintar(); };

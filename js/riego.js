@@ -34,6 +34,8 @@ function lluvia(p, mm) {
   if (!p.fuera || !p.lluvia || !(mm >= 2)) return 0;
   return mm * boca(p) / 10 / capacidad(p);
 }
+/** Agua de lluvia que cae dentro de la maceta en un día, en ml (1 mm en 10 cm² es 1 ml). Cuenta toda, aunque luego rebose. */
+function mlLluvia(p, mm) { const ml = p.fuera && p.lluvia ? mm * boca(p) / 10 : 0, r = ml < 100 ? 5 : 10; return Math.round(ml / r) * r; }
 /** Día desde el que se cuenta: el último riego o, si es posterior, el día en que se miró la tierra. */
 const desde = p => p.medida || p.regada;
 /** Lluvia que entra un día. Si ese día se miró la tierra, la que ya había caído (p.mojada, en mm) no cuenta otra vez. */
@@ -88,4 +90,4 @@ function serie(p, hoy, tiempo, dias) {
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, mlLluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };

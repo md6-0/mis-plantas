@@ -49,7 +49,8 @@ h1,h2,p{margin:0}
 .dias header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}.dias h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
 .dias ol{list-style:none;margin:0;padding:0}
 .dias li{display:grid;grid-template-columns:1fr auto 68px;gap:4px 12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.2);align-items:baseline}
-.dias .g{color:var(--suave);font-variant-numeric:tabular-nums}.dias .mm{color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}.dias .mm.si{color:#8fb4ff;font-weight:700}.dias .toca{grid-column:1/-1}
+.dias .g{color:var(--suave);font-variant-numeric:tabular-nums}.dias .mm{color:var(--suave);text-align:right;font-variant-numeric:tabular-nums}.dias .mm.si{color:#8fb4ff;font-weight:700}.dias button.mm{border:0;background:none;padding:12px 0;margin:-12px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}.dias :focus-visible{outline-color:var(--fuera)}
+.llu{font-style:normal;color:#12368f;font-weight:700}.reparto{margin:0}.reparto div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--linea)}.reparto dt{overflow-wrap:anywhere}.reparto dd{margin:0;font-weight:700;white-space:nowrap}.dias .toca{grid-column:1/-1}
 
 /* Último mes: una jardinera por planta, en la misma balda que su maceta */
 #mes{min-height:100dvh}#mes .sitio{padding-bottom:34px}
