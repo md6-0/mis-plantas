@@ -24,10 +24,16 @@ function etoDe(iso, lat, t, min, max) {
 /** Parte de esa evapotranspiración que gasta cada especie: secano 0,3; mucha agua y flor de temporada 0,8; huerta y cítricos 1; las demás, 0,5. */
 const SUELO = { seco: "adelfa agave aloe buganvilla cactus crasula echeveria gazania granado haworthia lantana laurel lavanda olivo oregano palmito patadeelefante romero salvia sansevieria tomillo yuca zamioculca".split(" "), mucha: "alegria azalea begonia camelia ciclamen coleo fresera gardenia helecho hibisco hierbabuena hortensia menta pensamiento petunia rosal".split(" "), huerta: "albahaca cilantro limonero naranjo perejil pimiento tomatera".split(" "), somera: "albahaca alegria begonia cebollino ciclamen cilantro coleo fresera hierbabuena menta pensamiento perejil petunia pimiento tomatera".split(" ") };
 const factorSuelo = p => SUELO.seco.includes(p.especie) ? .3 : SUELO.mucha.includes(p.especie) ? .8 : SUELO.huerta.includes(p.especie) ? 1 : .5;
+/** Cactus y crasas en el suelo: en los meses fríos no gastan ni se riegan, porque la tierra mojada y fría las pudre. Tampoco se cuentan como recién plantadas. */
+const CRASAS = "agave aloe cactus crasula echeveria patadeelefante sansevieria yuca zamioculca".split(" ");
+const descansa = (p, w) => !!p.suelo && CRASAS.includes(p.especie) && w.eto < 2;
+const joven = p => !!p.nueva && !CRASAS.includes(p.especie);
+/** Días que puede pasar como mucho sin agua en el suelo, aunque apenas se evapore: 21 el primer año, 60 las de secano y 42 las demás. */
+const tope = p => joven(p) ? 21 : SUELO.seco.includes(p.especie) ? 60 : 42;
 /** p.nueva caduca al año: la app la quita al abrirse. */
 const caducada = (p, hoy) => !!p.nueva && diasEntre(p.nueva, hoy) >= 365;
 /** Agua que guarda la tierra al alcance de las raíces, en mm: 60 por metro de hondura (25, 50 u 80 cm). Flores de temporada y huerta, siempre 25 cm. El primer año, la mitad: las raíces aún no se han extendido. */
-const reserva = p => 60 * (SUELO.somera.includes(p.especie) ? .25 : [.25, .5, .8][p.suelo - 1]) * (p.nueva ? .5 : 1);
+const reserva = p => 60 * (SUELO.somera.includes(p.especie) ? .25 : [.25, .5, .8][p.suelo - 1]) * (joven(p) ? .5 : 1);
 /** Alto de la maceta en cm. Si no se ha puesto, se supone tan alta como ancha. */
 const altoDe = p => p.alto || p.maceta;
 /** Una maceta honda tarda más en secarse. El ancho no cuenta aquí: con más boca hay más reserva, pero también más planta y más evaporación. */
@@ -35,13 +41,14 @@ const factorMaceta = p => Math.pow(17 / altoDe(p), 0.7);
 /** El barro sin esmaltar es poroso y también se seca por las paredes: un 35 % más de gasto (estimación de partida). */
 const factorMaterial = p => p.barro ? 1.35 : 1;
 /** Boca de la maceta en cm²: redonda (p.maceta es el diámetro) o rectangular (p.largo por p.maceta, que es el ancho). En el suelo, la tierra que hay que mojar: 0,15, 0,6 o 1,2 m² por planta, la mitad el primer año. */
-const boca = p => p.suelo ? [1500, 6000, 12000][p.suelo - 1] * (p.juntas || 1) * (p.nueva ? .5 : 1) : p.largo ? p.largo * p.maceta : Math.PI / 4 * p.maceta * p.maceta;
+const boca = p => p.suelo ? [1500, 6000, 12000][p.suelo - 1] * (p.juntas || 1) * (joven(p) ? .5 : 1) : p.largo ? p.largo * p.maceta : Math.PI / 4 * p.maceta * p.maceta;
 /** Agua que admite la maceta, en ml: algo más de la sexta parte de boca por alto (en una redonda, 0,13 × diámetro² × alto). */
 const capacidad = p => p.suelo ? Math.round(reserva(p) * boca(p) / 1000) * 100 : Math.max(10, Math.round(boca(p) * altoDe(p) * 0.13 / (Math.PI / 4) / 10) * 10);
 
 /** Parte del agua que gasta la planta ese día. p.ajuste la afina quien la cuida con «Sigue húmeda» y «Está seca». */
 function gasto(p, w) {
-  if (p.suelo) return (w.eto || 3 * factorAire(w.t, w.h)) * (p.nueva ? Math.max(.5, factorSuelo(p)) : factorSuelo(p)) * (p.luz === false ? 1 : .7) * (p.ajuste || 1) / reserva(p);
+  if (descansa(p, w)) return 0;
+  if (p.suelo) return Math.max(1 / tope(p), (w.eto || 3 * factorAire(w.t, w.h)) * (joven(p) ? Math.max(.5, factorSuelo(p)) : factorSuelo(p)) * (p.luz === false ? 1 : .7) / reserva(p)) * (p.ajuste || 1);
   const aire = p.fuera ? factorAire(w.t, w.h) : factorAire(w.casa, 50);
   return aire * factorLuz(p) * factorMaceta(p) * factorMaterial(p) * (p.ajuste || 1) / p.dias;
 }
@@ -75,7 +82,7 @@ const esperaLluvia = (p, d, w, hoy) => entra(p, d, w.mm) - (d === hoy ? entra(p,
 /** Primer día, desde hoy, en que le toca agua (como mucho, a 120 días). */
 function proximoRiego(p, hoy, tiempo) {
   let n = nivelEn(p, hoy, tiempo), d = hoy;
-  for (let i = 0; i < 120; i++) { const w = tiempo(d); if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02 && !esperaLluvia(p, d, w, hoy)) return d; n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
+  for (let i = 0; i < 120; i++) { const w = tiempo(d); if ((i ? n : nivelHoy(p, hoy, tiempo)) <= 0.02 && !descansa(p, w) && !esperaLluvia(p, d, w, hoy)) return d; n = Math.min(1, Math.max(0, n - gasto(p, w)) + entra(p, d, w.mm)); d = masDias(d, 1); }
   return d;
 }
 /** Lo que ha pasado con la planta: cada riego y cada vez que se miró la tierra. { d: día, n: nivel, a: ajuste desde entonces, m: mm ya caídos, riego }.
@@ -106,4 +113,4 @@ function serie(p, hoy, tiempo, dias) {
 /** Agua para volver a llenarla, en ml. */
 const falta = (p, nivel) => Math.round(capacidad(p) * (1 - nivel) / 10) * 10;
 
-if (typeof module !== "undefined") module.exports = { etoDe, reserva, caducada, sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, mlLluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };
+if (typeof module !== "undefined") module.exports = { etoDe, descansa, reserva, caducada, sedAire, factorAire, factorLuz, factorMaceta, capacidad, gasto, lluvia, mlLluvia, nivelEn, nivelHoy, tendencia, eventos, apuntar, serie, proximoRiego, falta, masDias, diasEntre };

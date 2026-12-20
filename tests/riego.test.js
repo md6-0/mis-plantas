@@ -39,3 +39,11 @@ test("suelo: evapotranspiración y días entre riegos", () => {
   assert.ok(v({ especie: "adelfa", nueva: "2026-06-01" }) < 8, "recién plantada, más a menudo"); assert.ok(R.caducada({ nueva: "2025-07-01" }, "2026-07-15")); assert.ok(!R.caducada({ nueva: "2026-06-01" }, "2026-07-15")); assert.ok(!R.caducada({}, "2026-07-15")); assert.ok(v({ especie: "olivo", suelo: 3 }) > v({ especie: "olivo", suelo: 1 }) * 2);
   const p = { suelo: 2, fuera: true, lluvia: true, especie: "rosal" }; assert.equal(R.capacidad(p), 18000); assert.equal(R.capacidad({ ...p, juntas: 3 }), 54000); assert.equal(R.mlLluvia(p, 10), 6000); assert.ok(Math.abs(R.lluvia(p, 15) - .5) < .01); assert.equal(R.lluvia({ ...p, juntas: 3 }, 15), R.lluvia(p, 15));
 });
+
+test("suelo en invierno: topes y descanso de cactus", () => {
+  const R = require("../js/riego.js"), t = iso => { const m = [11.7, 12.3, 14.2, 16.1, 19.1, 22.9, 25.5, 26, 23.5, 19.7, 15.4, 12.6][iso.slice(5, 7) - 1]; return { t: m, h: 67, mm: 0, cae: 0, eto: R.etoDe(iso, 38.3, m) }; };
+  const base = { suelo: 3, fuera: true, lluvia: true, regada: "2026-12-20", nivel: 1 }, dias = x => R.diasEntre("2026-12-20", R.proximoRiego({ ...base, ...x }, "2026-12-20", t));
+  assert.ok(dias({ especie: "hiedra" }) <= 43); assert.ok(dias({ especie: "olivo" }) <= 61 && dias({ especie: "olivo" }) > 45); assert.ok(dias({ especie: "hiedra", nueva: "2026-12-01" }) <= 22);
+  const c = { ...base, especie: "cactus", suelo: 1, regada: "2026-10-01", nivel: 0 }, d = R.proximoRiego(c, "2026-12-20", t); assert.ok(d >= "2027-02-01" && d <= "2027-03-15", d); assert.equal(R.gasto(c, t("2027-01-10")), 0); assert.ok(R.gasto(c, t("2027-07-10")) > 0);
+  assert.equal(R.proximoRiego({ ...c, especie: "tomillo" }, "2026-12-20", t), "2026-12-20"); assert.ok(R.gasto({ especie: "cactus", maceta: 17, fuera: true, dias: 20 }, t("2027-01-10")) > 0, "en maceta, como siempre");
+});

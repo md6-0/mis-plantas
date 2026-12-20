@@ -18,7 +18,14 @@ Días entre riegos de arbustos con años en el suelo. Las guías son de Arizona,
 |---|---|---|
 | Mucha agua, verano | 5-7 | 7 |
 | Secano, verano | 7-21 | 18 |
-| Mucha agua, invierno | 10-14 | 27, sin contar la lluvia |
-| Secano, invierno | 30-45 | 71, sin contar la lluvia |
+| Mucha agua, invierno | 10-14 | 26, sin contar la lluvia |
+| Secano, invierno | 30-45 | 60, sin contar la lluvia |
 
-La [Universidad de Arizona](https://extension.arizona.edu/sites/default/files/2025-02/Watering-Guide.pdf) no riega los arbustos de secano en invierno.
+## Invierno
+
+Con tan poca evaporación, las plantas altas o en sombra salían a 60-112 días. Ahora hay un tope de días sin agua (`tope`), que la lluvia va rellenando:
+
+- **42 días**: árboles y arbustos con años en el suelo. [Arizona](https://extension.arizona.edu/sites/default/files/2024-08/az1298-2017.pdf) riega si pasan de 4 a 6 semanas sin llover.
+- **60 días**: secano, según la tabla de [Yavapai](https://www.extension.arizona.edu/sites/extension.arizona.edu/files/attachment/irrigatingnativeswtreesandshrubs.pdf). La [guía de Tucson](https://extension.arizona.edu/sites/default/files/2025-02/Watering-Guide.pdf) ni siquiera los riega.
+- **21 días**: primer año. [Colorado](https://extension.colostate.edu/topic-areas/yard-garden/fall-and-winter-watering-7-211) riega dos veces al mes y [Denver Water](https://www.denverwater.org/tap/do-you-need-water-your-trees-and-plants-winter) cada 2 o 3 semanas.
+- **Cactus y crasas**: [no se riegan en invierno](https://www.extension.arizona.edu/sites/default/files/2024-08/az1225.pdf). La app los deja descansar cuando la evapotranspiración baja de 2 mm (en Alicante, más o menos de noviembre al 20 de febrero). El corte es nuestro. Tampoco se cuentan como recién plantados.
