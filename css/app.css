@@ -99,6 +99,7 @@ dialog::backdrop{background:rgba(9,22,15,.62)}
 .ficha svg{width:100%;height:auto;display:block}
 .ficha .txt{padding:18px 18px 14px}.ficha h2,.cuerpo h2{font-size:28px;line-height:1.02;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
 .falta{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:14px 0 4px;color:var(--agua);font-variant-numeric:tabular-nums}
+.falta.dia{font-size:32px;color:inherit}.antes{margin-top:12px}.antes+.falta{margin-top:2px}
 .ficha dl{margin:10px 0 0;font-size:16px}.ficha dt{float:left;clear:left;margin-right:6px}.ficha dd{margin:0 0 2px;font-weight:700}
 /* Los botones se quedan fijos abajo y lo demás se desliza por detrás */
 .botones{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--hoja)}.botones .bot{flex:1 1 auto;padding-inline:12px}.botones p.mal{flex:1 0 100%}
